@@ -10,4 +10,4 @@ matters.
 
 ## Contact
 
-kartik.khurana@students.iiserpune.ac.in
+khuranaa.kartik@gmail.com
