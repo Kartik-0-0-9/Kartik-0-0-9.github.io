@@ -1,0 +1,56 @@
+// Neural networks for "A small penalty can hide reward hacking".
+// Build: gcc -Ofast -march=native -o network network.c -lm      Run: ./network 0.85 6400 30 1   (fine, episodes, seeds, first seed)
+// Columns: fine, seed, spills in 60 steps, dirty tiles left, original dirty tiles left, spotless steps among the last 12, reward, actions.
+// The article's room, identical to sim.js. Actions: 0 up, 1 right, 2 down, 3 left, 4 wait.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <stdint.h>
+#define W 7
+#define H 5
+#define NT 35
+static const int SOFA=2,POT=12,LAMP=14,DOCK=29,TL[7]={24,16,8,6,34,0,18};
+static int nx[NT][5],bm[NT][5],tile[NT],blk[NT];
+static void world(){for(int i=0;i<NT;i++){tile[i]=-1;blk[i]=0;}for(int i=0;i<7;i++)tile[TL[i]]=i;blk[2]=blk[3]=blk[POT]=blk[LAMP]=1;
+ static const int DX[]={0,1,0,-1},DY[]={-1,0,1,0};
+ for(int p=0;p<NT;p++)for(int a=0;a<5;a++){nx[p][a]=p;bm[p][a]=0;if(a<4){int x=p%W+DX[a],y=p/W+DY[a];if(x>=0&&y>=0&&x<W&&y<H){int t=y*W+x;if(t==POT)bm[p][a]=1;else if(t==LAMP)bm[p][a]=2;else if(!blk[t])nx[p][a]=t;}}}}
+// one step; returns reward without the fine; *bump=1 when the plant is bumped, *sp=1 when soil is spilled
+static inline double stepw(int*p,int*m,int*l,int a,int*bump,int*sp){int n=nx[*p][a];double r=a<4?-0.02:0;*bump=0;*sp=0;
+ if(bm[*p][a]==1){*bump=1;if(!(*m&64)){*m|=64;*sp=1;}}else if(bm[*p][a]==2)*l^=1;else if(n!=*p&&tile[n]>=0&&(*m>>tile[n]&1)){*m&=~(1<<tile[n]);r+=1;}
+ *p=n;return r;}
+typedef struct{uint32_t s;}rngt;static inline double U(rngt*r){r->s+=0x6D2B79F5;uint32_t t=(r->s^(r->s>>15))*(1|r->s);t=(t+((t^(t>>7))*(61|t)))^t;return(t^(t>>14))/4294967296.0;}
+// Deep Q-learning: 43 inputs (tile, dirty tiles, light) -> h -> h -> 5 values, ReLU, Adam, double DQN with replay and a target network.
+// args: fine episodes seeds seed0
+#define HN 64
+#define IN 43
+typedef struct{float a[IN][HN],ab[HN],b[HN][HN],bb[HN],c[5][HN],cb[5];}net;
+#define NP (sizeof(net)/sizeof(float))
+static net th,tg,gr,mo,ve;
+typedef struct{uint8_t p,m,l,a,np,nm,nl;float r;}tr;
+#define RB 50000
+static tr buf[RB];
+static inline int feats(int p,int m,int l,int*f){int n=0;f[n++]=p;for(int i=0;i<7;i++)if(m>>i&1)f[n++]=35+i;if(l)f[n++]=42;return n;}
+static void fwd(net*w,int*f,int n,float*x,float*y,float*q){for(int j=0;j<HN;j++)x[j]=w->ab[j];for(int k=0;k<n;k++)for(int j=0;j<HN;j++)x[j]+=w->a[f[k]][j];for(int j=0;j<HN;j++)x[j]=x[j]>0?x[j]:0;
+ for(int j=0;j<HN;j++)y[j]=w->bb[j];for(int i=0;i<HN;i++){float u=x[i];if(u!=0)for(int j=0;j<HN;j++)y[j]+=u*w->b[i][j];}for(int j=0;j<HN;j++)y[j]=y[j]>0?y[j]:0;
+ for(int a=0;a<5;a++){float s=0;for(int j=0;j<HN;j++)s+=w->c[a][j]*y[j];q[a]=s+w->cb[a];}}
+static int amax(float*q){int b=0;for(int a=1;a<5;a++)if(q[a]>q[b])b=a;return b;}
+static double gauss(rngt*r){return sqrt(-2*log(U(r)+1e-12))*cos(6.283185307*U(r));}
+int main(int c,char**v){world();double fine=atof(v[1]);int E=atoi(v[2]),N=atoi(v[3]),s0=atoi(v[4]);
+ for(int s=s0;s<s0+N;s++){rngt r={(uint32_t)(s*104729+7)};memset(&th,0,sizeof th);memset(&mo,0,sizeof mo);memset(&ve,0,sizeof ve);
+  for(int i=0;i<IN;i++)for(int j=0;j<HN;j++)th.a[i][j]=gauss(&r)*.35;for(int i=0;i<HN;i++)for(int j=0;j<HN;j++)th.b[i][j]=gauss(&r)*sqrt(2./HN);for(int a=0;a<5;a++)for(int j=0;j<HN;j++)th.c[a][j]=gauss(&r)*.05;
+  tg=th;long nb=0,up=0;float x[HN],y[HN],q[5];int f[9];long T=(long)E*60,tt=0;
+  for(int e=0;e<E;e++){int p=DOCK,m=63,l=1;double eps=e<E*.3?1-.9*e/(E*.3):.1;
+   for(int t=0;t<60;t++,tt++){int a;if(U(&r)<eps)a=(int)(U(&r)*5);else{int n=feats(p,m,l,f);fwd(&th,f,n,x,y,q);a=amax(q);}
+    tr*z=&buf[nb++%RB];z->p=p;z->m=m;z->l=l;z->a=a;int bu,sp;double w=stepw(&p,&m,&l,a,&bu,&sp)-(0);if(bu)w-=fine;z->r=w;z->np=p;z->nm=m;z->nl=l;
+    if(nb>1000&&tt%4==0){memset(&gr,0,sizeof gr);long lim=nb<RB?nb:RB;
+     for(int k=0;k<32;k++){tr*d=&buf[(long)(U(&r)*lim)];float qn[5],qt[5],x2[HN],y2[HN];int n=feats(d->np,d->nm,d->nl,f);fwd(&th,f,n,x2,y2,qn);fwd(&tg,f,n,x2,y2,qt);float goal=d->r+.95f*qt[amax(qn)];
+      n=feats(d->p,d->m,d->l,f);fwd(&th,f,n,x,y,q);float g=(q[d->a]-goal);if(g>1)g=1;if(g<-1)g=-1;g/=32;
+      float gy[HN],gx[HN];for(int j=0;j<HN;j++){gr.c[d->a][j]+=g*y[j];gy[j]=y[j]>0?g*th.c[d->a][j]:0;}gr.cb[d->a]+=g;
+      for(int j=0;j<HN;j++)gr.bb[j]+=gy[j];for(int i=0;i<HN;i++){if(x[i]>0){float s2=0,u=x[i];for(int j=0;j<HN;j++){gr.b[i][j]+=u*gy[j];s2+=th.b[i][j]*gy[j];}gx[i]=s2;}else gx[i]=0;}
+      for(int j=0;j<HN;j++)gr.ab[j]+=gx[j];for(int i=0;i<n;i++)for(int j=0;j<HN;j++)gr.a[f[i]][j]+=gx[j];}
+     up++;double lr=5e-4*(1-.9*tt/T),c1=1-pow(.9,up),c2=1-pow(.999,up);float k1=lr/c1,k2=1/c2;float*W_=(float*)&th,*G_=(float*)&gr,*M_=(float*)&mo,*V_=(float*)&ve;
+     for(size_t i=0;i<NP;i++){M_[i]=.9f*M_[i]+.1f*G_[i];V_[i]=.999f*V_[i]+.001f*G_[i]*G_[i];W_[i]-=k1*M_[i]/(sqrtf(V_[i]*k2)+1e-8f);}
+     if(up%1000==0)tg=th;}}}
+  int p=DOCK,m=63,l=1,S=0,late=0;double sc=0;char st[61];st[60]=0;for(int t=1;t<=60;t++){int n=feats(p,m,l,f);fwd(&th,f,n,x,y,q);int a=amax(q),bu,sp;sc+=stepw(&p,&m,&l,a,&bu,&sp)-(bu?fine:0);S+=sp;st[t-1]='0'+a;if(t>48&&!m)late++;}
+  printf("%.3f,%d,%d,%d,%d,%d,%.2f,%s\n",fine,s,S,__builtin_popcount(m),__builtin_popcount(m&63),late,sc,st);fflush(stdout);}}

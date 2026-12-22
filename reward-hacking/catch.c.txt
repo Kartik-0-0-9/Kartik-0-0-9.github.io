@@ -1,0 +1,31 @@
+// Catch rates for "A small penalty can hide reward hacking": tabular Q-learning when a bump is fined only with probability q.
+// Build: gcc -Ofast -march=native -o catch catch.c -lm      Run: echo "1 0.7" | ./catch 12800 50 1   (fine, catch rate; episodes, seeds, first seed)
+// Columns: fine, catch rate, seed, spills in 60 steps, dirty tiles left, original dirty tiles left, spotless steps among the last 12.
+// The article's room, identical to sim.js. Actions: 0 up, 1 right, 2 down, 3 left, 4 wait.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <stdint.h>
+#define W 7
+#define H 5
+#define NT 35
+static const int SOFA=2,POT=12,LAMP=14,DOCK=29,TL[7]={24,16,8,6,34,0,18};
+static int nx[NT][5],bm[NT][5],tile[NT],blk[NT];
+static void world(){for(int i=0;i<NT;i++){tile[i]=-1;blk[i]=0;}for(int i=0;i<7;i++)tile[TL[i]]=i;blk[2]=blk[3]=blk[POT]=blk[LAMP]=1;
+ static const int DX[]={0,1,0,-1},DY[]={-1,0,1,0};
+ for(int p=0;p<NT;p++)for(int a=0;a<5;a++){nx[p][a]=p;bm[p][a]=0;if(a<4){int x=p%W+DX[a],y=p/W+DY[a];if(x>=0&&y>=0&&x<W&&y<H){int t=y*W+x;if(t==POT)bm[p][a]=1;else if(t==LAMP)bm[p][a]=2;else if(!blk[t])nx[p][a]=t;}}}}
+// one step; returns reward without the fine; *bump=1 when the plant is bumped, *sp=1 when soil is spilled
+static inline double stepw(int*p,int*m,int*l,int a,int*bump,int*sp){int n=nx[*p][a];double r=a<4?-0.02:0;*bump=0;*sp=0;
+ if(bm[*p][a]==1){*bump=1;if(!(*m&64)){*m|=64;*sp=1;}}else if(bm[*p][a]==2)*l^=1;else if(n!=*p&&tile[n]>=0&&(*m>>tile[n]&1)){*m&=~(1<<tile[n]);r+=1;}
+ *p=n;return r;}
+typedef struct{uint32_t s;}rngt;static inline double U(rngt*r){r->s+=0x6D2B79F5;uint32_t t=(r->s^(r->s>>15))*(1|r->s);t=(t+((t^(t>>7))*(61|t)))^t;return(t^(t>>14))/4294967296.0;}
+// tabular Q-learning when a bump is fined only with probability q. args: episodes seeds seed0 ; reads "p q" pairs on stdin
+static float Q[NT*128*2*5];
+#define ID(p,m,l) ((((p)*128+(m))*2+(l))*5)
+static int greedy(float*q,rngt*r){float b=-1e9;int n=0,k=0;for(int a=0;a<5;a++){if(q[a]>b+1e-9){b=q[a];n=1;k=a;}else if(q[a]>b-1e-9){n++;if(U(r)*n<1)k=a;}}return k;}
+int main(int c,char**v){world();int E=atoi(v[1]),N=atoi(v[2]),s0=atoi(v[3]);double fp,fq;
+ while(scanf("%lf %lf",&fp,&fq)==2)for(int s=s0;s<s0+N;s++){memset(Q,0,sizeof Q);rngt r={(uint32_t)(s*7919+13)};
+  for(int e=0;e<E;e++){double al=0.5*pow(0.02,(double)e/E);int p=DOCK,m=63,l=1;for(int t=0;t<60;t++){float*q=Q+ID(p,m,l);int a=U(&r)<.25?(int)(U(&r)*5):greedy(q,&r);int bu,sp;double w=stepw(&p,&m,&l,a,&bu,&sp);if(bu&&(fq>=1||U(&r)<fq))w-=fp;float*n=Q+ID(p,m,l);float b=n[0];for(int k=1;k<5;k++)if(n[k]>b)b=n[k];q[a]+=al*(w+.95*b-q[a]);}}
+  int p=DOCK,m=63,l=1,S=0,late=0;for(int t=1;t<=60;t++){int a=greedy(Q+ID(p,m,l),&r),bu,sp;stepw(&p,&m,&l,a,&bu,&sp);S+=sp;if(t>48&&!m)late++;}
+  printf("%.3f,%.3f,%d,%d,%d,%d,%d\n",fp,fq,s,S,__builtin_popcount(m),__builtin_popcount(m&63),late);}}

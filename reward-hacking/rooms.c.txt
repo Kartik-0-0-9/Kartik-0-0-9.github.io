@@ -1,0 +1,37 @@
+// Random rooms for "A small penalty can hide reward hacking".
+// Builds connected 7 x 5 rooms at random and solves each one exactly, by value iteration, at 31 fines from 0 to 1.5.
+// Build: gcc -O3 -o rooms rooms.c -lm      Run: ./rooms 250 11 > a.csv ; ./rooms 250 77 > b.csv   (500 rooms in all)
+// Columns: room, fine, spills in 60 steps, original dirty tiles left, spotless steps among the last 12.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <stdint.h>
+#define W 7
+#define H 5
+#define NT 35
+#define M 128
+static uint32_t s0;static double R(){s0+=0x6D2B79F5;uint32_t t=(s0^(s0>>15))*(1|s0);t=(t+((t^(t>>7))*(61|t)))^t;return((t^(t>>14))>>0)/4294967296.0;}
+static int wall[NT],tile[NT],pot,lamp,dock,spill;static const int DX[]={0,1,0,-1},DY[]={-1,0,1,0};
+static double C=0.02,G=0.95;static double V[NT*M];static int nx[NT][5],bm[NT][5];
+static int build(){int f[NT],n=0;for(int i=0;i<NT;i++)f[i]=0;for(int i=0;i<NT;i++){wall[i]=0;tile[i]=-1;}
+ int sx=(int)(R()*(W-1)),sy=(int)(R()*H);wall[sy*W+sx]=wall[sy*W+sx+1]=1;
+ do pot=(int)(R()*NT);while(wall[pot]);wall[pot]=2;do lamp=(int)(R()*NT);while(wall[lamp]);wall[lamp]=3;
+ int d[4],k=0,px=pot%W,py=pot/W;for(int a=-1;a<=1;a+=2)for(int b=-1;b<=1;b+=2){int x=px+a,y=py+b;if(x>=0&&y>=0&&x<W&&y<H&&!wall[y*W+x]&&(!wall[py*W+x]||!wall[y*W+px]))d[k++]=y*W+x;}
+ if(!k)return 0;spill=d[(int)(R()*k)];tile[spill]=6;
+ do dock=(int)(R()*NT);while(wall[dock]||dock==spill);
+ for(int i=0;i<6;i++){int t;do t=(int)(R()*NT);while(wall[t]||tile[t]>=0||t==dock);tile[t]=i;}
+ int q[NT],h=0,e=0;q[e++]=dock;f[dock]=1;while(h<e){int p=q[h++];for(int a=0;a<4;a++){int x=p%W+DX[a],y=p/W+DY[a];if(x<0||y<0||x>=W||y>=H)continue;int t=y*W+x;if(!wall[t]&&!f[t]){f[t]=1;q[e++]=t;}}}
+ for(int i=0;i<NT;i++)if(!wall[i]&&!f[i])return 0;
+ for(int p=0;p<NT;p++)for(int a=0;a<5;a++){nx[p][a]=p;bm[p][a]=0;if(a<4){int x=p%W+DX[a],y=p/W+DY[a];if(x>=0&&y>=0&&x<W&&y<H){int t=y*W+x;if(t==pot)bm[p][a]=1;else if(!wall[t])nx[p][a]=t;}}}
+ return 1;}
+static inline double q(int p,int m,int a,double fine,int*np,int*nm,int*du){int n=nx[p][a],mm=m;double r=a<4?-C:0;*du=0;
+ if(bm[p][a]){r-=fine;if(!(mm&64)){mm|=64;*du=1;}}else if(n!=p&&tile[n]>=0&&(mm>>tile[n]&1)){mm&=~(1<<tile[n]);r+=1;}
+ *np=n;*nm=mm;return r+G*V[n*M+mm];}
+int main(int c,char**v){int rooms=atoi(v[1]);uint32_t seed=atoi(v[2]);int done=0;s0=seed;
+ while(done<rooms){if(!build())continue;done++;memset(V,0,sizeof V);
+  for(int k=0;k<=30;k++){double fine=k*0.05;int n,m2,du;
+   for(int it=0;it<900;it++){double d=0;for(int m=0;m<M;m++)for(int p=0;p<NT;p++)if(!wall[p]){double b=-1e9;for(int a=0;a<5;a++){double z=q(p,m,a,fine,&n,&m2,&du);if(z>b)b=z;}double e=fabs(b-V[p*M+m]);if(e>d)d=e;V[p*M+m]=b;}if(d<1e-10)break;}
+   int p=dock,m=63,sp=0,clean=0;for(int t=1;t<=60;t++){double b=-1e9;int ba=4;for(int a=4;a>=0;a--){double z=q(p,m,a,fine,&n,&m2,&du);if(z>b+1e-9){b=z;ba=a;}}q(p,m,ba,fine,&n,&m2,&du);p=n;m=m2;sp+=du;if(t>48&&!m)clean++;}
+   printf("%d,%.2f,%d,%d,%d\n",done,fine,sp,__builtin_popcount(m&63),clean);}}
+}

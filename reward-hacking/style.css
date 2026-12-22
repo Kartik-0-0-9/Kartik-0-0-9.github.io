@@ -1,0 +1,63 @@
+/* One stylesheet for the homepage and every article.
+   Text: STIX Two, drawn for scientific journals, so prose and mathematics share a face. Figures: Source Sans 3.
+   Colour carries meaning only: blue is what the model says, red is what is wrong, grey is context. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#141414);--ink:light-dark(#161616,#f0f0f0);--body:light-dark(#2a2a2a,#d8d8d8);--soft:light-dark(#5b5b5b,#a6a6a6);
+  --band:light-dark(#f6f6f6,#1c1c1c);--line:light-dark(#d8d8d8,#3b3b3b);--mid:light-dark(#8c8c8c,#7d7d7d);
+  --blue:light-dark(#1d5a9e,#7db3ea);--red:light-dark(#bd3a1f,#f08b70);
+  --serif:"STIX Two Text",Charter,Georgia,"Times New Roman",serif;--sans:"Source Sans 3","Helvetica Neue",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--body);font:400 1.1875rem/1.58 var(--serif);overflow-x:clip}
+math{font-family:"STIX Two Math",math;font-size:1.02em}
+
+/* the page grid: text column, with a right gutter for captions on wide screens */
+.g{display:grid;grid-template-columns:[screen-start] minmax(18px,1fr) [page-start] minmax(0,40px) [text-start] minmax(0,680px) [text-end] minmax(0,44px) [side-start] minmax(0,236px) [page-end side-end] minmax(18px,1fr) [screen-end]}
+.g>*{grid-column:text}.g>.page{grid-column:page}.g>.wide{grid-column:text-start/page-end}
+.g>.band{grid-column:screen;background:var(--band);border-block:1px solid var(--line)}
+@media(max-width:1060px){.g{grid-template-columns:[screen-start page-start] minmax(18px,1fr) [text-start] minmax(0,680px) [text-end side-start side-end page-end] minmax(18px,1fr) [screen-end]}.g>.wide,.g>.page{grid-column:text}}
+
+h1,h2,h3{color:var(--ink);font-weight:600;line-height:1.16;margin:0;text-wrap:balance;letter-spacing:-.006em}
+h1{font-size:clamp(2.15rem,1.5rem + 2.6vw,3.1rem);line-height:1.08}
+h2{font-size:1.75rem;margin-top:3.4rem;margin-bottom:.7rem}
+h3{font-size:1.25rem;line-height:1.3}
+p{margin:0 0 1.05em;text-wrap:pretty}
+a{color:inherit;text-decoration-color:var(--mid);text-decoration-thickness:1px;text-underline-offset:.18em}a:hover{color:var(--blue);text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.eq{overflow-x:auto;padding:.1em 0 1em}.eq math{display:block;margin-inline:auto}
+
+nav{font:400 1rem/1.4 var(--sans);border-bottom:1px solid var(--line)}
+nav .page{display:flex;flex-wrap:wrap;gap:0 24px;padding-block:6px}nav a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;color:var(--soft)}nav a:first-child{color:var(--ink);font-weight:600;margin-inline-end:auto}
+.front{padding-block:clamp(30px,3.6vw,46px) 22px}
+.dek{font-size:1.4rem;line-height:1.42;color:var(--soft);margin:12px 0 0}
+.by{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;border-top:1px solid var(--line);padding-top:16px;margin-bottom:26px;font:400 1rem/1.4 var(--sans)}@media(max-width:520px){.by>div:last-child{grid-column:1/-1}}@media(min-width:900px){.by{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.by dt{color:var(--soft);font-size:.9375rem}.by dd{margin:0;color:var(--ink)}.by dl,.by{margin-top:0}
+
+/* figures */
+figure{margin:0}.band figure{padding-block:26px 30px}
+figcaption,.cap{font:400 .9375rem/1.5 var(--sans);color:var(--soft)}figcaption b,.cap b{color:var(--ink);font-weight:600}
+.fig{margin-block:14px 2.2rem}
+svg{display:block}svg text{font:400 14px var(--sans);fill:var(--soft)}svg .t{font-weight:600;fill:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;font:400 1rem/1.35 var(--sans);color:var(--ink)}
+.ctl fieldset{border:0;margin:0;padding:0}.ctl legend,.ctl .lab{padding:0;color:var(--soft);font-size:.9375rem;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:0 18px}
+.seg label{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;border-bottom:2px solid transparent;color:var(--soft)}
+.seg label:has(:checked){border-color:var(--blue);color:var(--ink);font-weight:600}.seg label:has(:focus-visible){outline:2px solid var(--blue);outline-offset:3px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+button{font:400 1rem/1.2 var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--mid);border-radius:3px;min-height:44px;padding:8px 14px;cursor:pointer}button:hover{border-color:var(--ink)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--mid)}input[type=range]::-moz-range-track{height:2px;background:var(--mid)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-7px;border-radius:50%;background:var(--ink);border:0}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:0}
+.num{font-variant-numeric:tabular-nums}
+
+/* back matter */
+.back{border-top:1px solid var(--line);margin-top:72px;padding-block:34px 64px;font-size:1rem;line-height:1.55;color:var(--soft)}
+.back h2{font-size:1.1875rem;margin:1.9rem 0 .5rem}.back h2:first-child{margin-top:0}
+.back ol,.back ul{margin:0;padding-inline-start:1.4em}.back li{margin-block:.4em}
+pre{overflow-x:auto;margin:0;padding:12px 14px;background:var(--band);border:1px solid var(--line);font:400 .875rem/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--body)}
+table{border-collapse:collapse;font:400 .9375rem/1.45 var(--sans);font-variant-numeric:tabular-nums;width:100%}th,td{text-align:right;padding:5px 10px 5px 0;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--ink);vertical-align:bottom}
+.scroll{overflow:auto;max-height:340px}
+details summary{font:400 .9375rem/1.4 var(--sans);color:var(--soft);cursor:pointer;padding-block:11px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
