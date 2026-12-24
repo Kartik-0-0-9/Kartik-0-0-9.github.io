@@ -8,6 +8,11 @@ like stalagmites, and long-range monsoon forecasting. I put this site up mainly 
 that lays out what I actually work on, since a CV doesn't leave much room to explain why any of it
 matters.
 
+## Acknowledgement
+
+The code, figures and text of the draft article in `reward-hacking/` were produced with
+Claude, an AI model made by Anthropic.
+
 ## Contact
 
 khuranaa.kartik@gmail.com

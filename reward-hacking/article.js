@@ -224,6 +224,5 @@ document.querySelectorAll('.cite').forEach(a => {
 });
 tip.onpointerenter = () => clearTimeout(away); tip.onpointerleave = () => tip.hidden = true;
 
-const hot = window.claude?.hot, boot = d => { Object.assign(S, d && d.S || {}); sync(); train(); tick(); };
-hot?.snapshot?.(() => ({ S })); hot?.ready ? hot.ready(boot) : boot(hot?.data);
+sync(); train(); tick();
 }
