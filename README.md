@@ -2,11 +2,10 @@
 
 This is my personal site: https://kartik-0-0-9.github.io
 
-I'm a Physics student at IISER Pune. Most of my time goes into Bayesian machine learning and deep
-learning applied to climate data which right now is age modeling for paleoclimate proxies
-like stalagmites, and long-range monsoon forecasting. I put this site up mainly to have one place
-that lays out what I actually work on, since a CV doesn't leave much room to explain why any of it
-matters.
+I'm a physics and data science student at IISER Pune, and I work on machine learning: Gaussian
+processes with uncertain inputs, and cross-attention networks for long-range forecasting. I put this
+site up mainly to have one place that lays out what I actually work on, since a CV doesn't leave much
+room to explain why any of it matters.
 
 ## Acknowledgement
 
