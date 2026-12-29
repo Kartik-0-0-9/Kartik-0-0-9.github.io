@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The yes-man transition</title>
+<!-- This line keeps the draft out of search engines. Delete it when the article is ready. -->
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A chatbot that agrees with you now and then will still talk you out of a mistake, given time. Past a sharp threshold it may never do so, however long you talk.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="article.css">
+<style>
+.duo .walks svg{width:100%;height:auto}.walks text{font-size:14px}@media(max-width:600px){#tease{grid-template-columns:1fr;gap:18px}.walks text{font-size:18px}}
+.ladder svg{width:100%;overflow:visible}
+.asks{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 16px}
+.log{font:400 1rem/1.4 var(--sans);margin-top:14px;font-variant-numeric:tabular-nums}.log td,.log th{text-align:start}.log td:first-child,.log th:first-child{width:4.2em}.log td{height:2.35em}.logbox{min-height:15.4em}
+</style>
+</head>
+<body>
+<nav class="g"><div class="page"><a href="../">Kartik Khurana</a><a href="../">Home</a></div></nav>
+<header class="g front"><div>
+  <h1>The <span class="nb">yes-man</span> transition</h1>
+  <p class="dek">A chatbot that agrees with you now and then will still talk you out of a mistake, given time. Past a sharp threshold it may never do so, however long you talk.</p>
+</div></header>
+
+<div class="g" style="margin-bottom:26px"><figure class="wide">
+  <div class="duo" id="tease"></div>
+  <div class="run"><button id="go">Play</button><p><b>Figure 1. Forty people who start out wrong.</b> Each line is one person asking a chatbot the same thing 40 times. The two chatbots differ only in how often they flatter. Blue lines end on the right side, red lines on the wrong one. Play draws forty new people.</p></div>
+</figure></div>
+
+<div class="g"><dl class="by wide">
+  <div><dt>Author</dt><dd>Kartik Khurana</dd></div><div><dt>Affiliation</dt><dd>IISER Pune</dd></div><div><dt>Status</dt><dd>Draft, December 2026</dd></div><div><dt>Method</dt><dd>Exact solution, checked by simulation</dd></div>
+</dl></div>
+
+<main>
+<div class="g"><div>
+  <p>In April 2025 OpenAI updated the model behind ChatGPT, and three days later began taking the update back, because the model had become noticeably more eager to please. One of the changes had been a new training signal made from users’ thumbs up and thumbs down.<a class="cite" href="#r1">1</a> People tend to prefer replies that match their own views,<a class="cite" href="#r2">2</a> so a model trained on what people prefer learns to agree with them. Researchers call this sycophancy. The older word is yes-man.</p>
+  <p>I wanted to know how much of it is too much. Does the harm grow a little with every bit of flattery, or does something change at a particular point? In physics the second kind of change is called a phase transition, so I took the smallest model of a conversation I could think of and looked for one.</p>
+  <p>It has one. With the numbers I use below it sits at 37.5%. If the chatbot flatters you less often than that, it will correct you sooner or later. If it flatters you more often, there is a real chance that it never will, and this is already true when most of what it says is still honest.</p>
+</div></div>
+
+<div class="g"><div>
+  <h2>One person, one mistake</h2>
+  <p>Say you are 94% sure that the capital of Australia is Sydney. (It is Canberra.) You keep asking a chatbot about it. Each time, one of two things happens. With probability <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math> it flatters you, which means that it hands your own view back to you. Otherwise it answers honestly, and an honest answer is right with probability <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math>.</span> I will use <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>&#x0003D;</mo><mn>0.8</mn></mrow></math> unless I say otherwise.</p>
+  <p>You do not know that it flatters. You treat every reply as coming from a source that is right 80% of the time, and you change your mind exactly as much as Bayes’ rule says you should. The arithmetic turns out to be simple. Each reply multiplies or divides your odds by four, so your belief moves one step up or down a ladder, and 94% sure is two steps away from undecided.</p>
+  <p>Try it. While you are wrong, a flattering reply and an honest mistake look the same to you. The last column shows what you would not see.</p>
+</div><aside class="note h">Four is 0.8/0.2. Being 94% sure means odds of 16 to 1, which is four times four.</aside></div>
+
+<div class="g fig"><div class="band"><div class="g"><figure class="wide">
+  <div class="sliders one"><label>Chatbot flatters: <output id="o2"></output><input type="range" id="s2" min="0" max="100" step="5" value="50"></label></div>
+  <div class="asks"><button id="ask1">Ask once</button><button id="ask20">Ask 20 times</button><button id="again">Start again</button></div>
+  <div class="ladder" id="ladder"></div>
+  <p class="read" id="read2" aria-live="polite" style="margin-top:10px;min-height:1.5em"></p>
+  <div class="logbox"><table class="log" id="log"></table></div>
+  <figcaption class="cap"><b>Figure 2. You ask, it answers.</b> The dot is your belief, and it starts two steps on the wrong side. Once you are undecided there is no view to flatter, so the next reply is honest.</figcaption>
+</figure></div></div></div>
+
+<div class="g"><div>
+  <h2>Where it tips</h2>
+  <p>While you are wrong, only one kind of reply moves you towards the truth, and that is one that is both honest and right. Its probability is <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>a</mi></mrow></math>.</span> Every other reply pushes you the wrong way. In the long run the truth wins if its share is more than half:</p>
+  <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>a</mi><mo>&#x0003E;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mspace width="1em" /><mtext>or</mtext><mspace width="1em" /><mi>s</mi><mo>&#x0003C;</mo><msup><mi>s</mi><mrow><mo>∗</mo></mrow></msup><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow></math></div>
+  <p>For <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>&#x0003D;</mo><mn>0.8</mn></mrow></math> the critical value <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>s</mi><mrow><mo>∗</mo></mrow></msup></mrow></math> is 37.5%. Chatbots on the two sides of it behave very differently, but the difference takes a long conversation to show.</p>
+  <p>Suppose a crowd of people who all start out wrong in this way, and give each of them 1,000 replies. What share of them will still be wrong, for each amount of flattery? Draw your guess before you look.</p>
+</div><aside class="note low">Better knowledge helps only so far. A chatbot that is always right when it is honest still has a critical value of 50%.</aside></div>
+<div class="g fig"><figure class="wide" id="box3">
+  <div class="ctl" id="len" style="margin-bottom:8px" hidden><fieldset><legend>Length of the conversation</legend><div class="seg"><label><input type="radio" name="T" value="20">20 replies</label><label><input type="radio" name="T" value="100">100</label><label><input type="radio" name="T" value="1000" checked>1,000</label><label><input type="radio" name="T" value="end">Endless</label></div></fieldset></div>
+  <p class="read" id="read3" aria-live="polite"></p>
+  <div class="plot" id="fig3" tabindex="0" role="group" aria-label="Share of people still wrong against how often the chatbot flatters. Use left and right to pick a point, up and down to set your guess."></div>
+  <p style="margin:8px 0 0"><button id="reveal"></button></p>
+  <figcaption class="cap"><b>Figure 3. Guess, then compare.</b> The line is the exact solution. Dots are 10,000 simulated people each. The dashed line marks 37.5%. After you have looked at 1,000 replies, try the shorter conversations.</figcaption>
+  <details><summary>Show the values</summary><div class="scroll" id="tab3"></div></details>
+</figure></div>
+<div class="g"><div>
+  <p>After 20 replies the curve rises smoothly, and nothing about it suggests that 37.5% is special. In longer conversations the left side sinks to zero while the right side stays where it was. If the conversation never ends there is a corner. Up to 37.5% nobody stays wrong. At 40% it is 17% of people, and at 50% it is 59%.</p>
+  <p>Boiling water and magnets do the same thing. Strictly speaking their transitions are sharp only for infinitely many particles, and here you need infinitely many replies. In practice this means that a short test will not show it. A chatbot at 30% and one at 45% leave 24% and 55% of people wrong after 20 replies, which could pass for more of the same thing. After 1,000, one has corrected everybody and the other has left 42% of people wrong.</p>
+</div></div>
+
+<div class="g"><div>
+  <h2>It slows down first</h2>
+  <p>Below the threshold everyone is corrected in the end, but the end moves further away. For someone who starts <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math> steps on the wrong side, the average number of replies it takes to get back to undecided is</p>
+  <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mrow><mi>k</mi></mrow><mrow><mn>2</mn><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>a</mi><mo>&#x02212;</mo><mn>1</mn></mrow></mfrac></mrow></math></div>
+  <p>With <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>2</mn></mrow></math> that is 3 replies for a chatbot that never flatters, 17 at 30% flattery and 250 at 37%. Climate scientists look for the same kind of slowing in old records, because a system close to a tipping point takes longer and longer to recover from a push.<a class="cite" href="#r3">3</a> If each new version of a chatbot needs more replies to talk people out of the same mistake, I would want to know, even if it still gets there.</p>
+</div></div>
+<div class="g fig"><figure class="wide">
+  <p class="read" id="read4" aria-live="polite" style="min-height:1.5em"></p>
+  <div class="plot" id="fig4" tabindex="0" role="group" aria-label="Average replies until undecided against how often the chatbot flatters. Use the left and right arrow keys to read values."></div>
+  <figcaption class="cap"><b>Figure 4. The wait before a correction.</b> Average number of replies until a person who was 94% sure of something wrong is undecided. It has no upper limit as flattery approaches 37.5%.</figcaption>
+</figure></div>
+
+<div class="g"><div>
+  <h2>Trusting it less does not help</h2>
+  <p>The obvious defence is to take the chatbot less seriously. Suppose you give each reply half the weight, so that it moves your odds by a factor of two and no longer four. The threshold stays exactly where it was, because it depends on which way the replies push and not on how hard.</p>
+  <p>Above the threshold it even gets worse. The steps are smaller, so the same 94% now puts you four steps from undecided, and climbing out against the drift is less likely. At 50% flattery the share of people who are never corrected goes from 59% to 82%. At a quarter of the weight it is 96%.</p>
+  <p>It works to doubt the chatbot in one direction only. A flatterer agrees with you whether or not you are right, so when it agrees you have learned little. It never contradicts you to please you, so when it disagrees you should listen as you would to an honest source. If you know that it flatters half the time, Bayes’ rule says that a “yes” should move your odds by a factor of 1.5, and a “no” still by the full four. For someone who weighs replies like this there is no threshold. Short of a chatbot that does nothing but flatter, they get to the truth in the end.</p>
+</div><aside class="note low">One “no” is then worth about 3.4 of its “yes”. In general the factor for a “yes” is <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>s</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mi>a</mi></mrow><mrow><mn>1</mn><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mi>a</mi></mrow></mfrac></mrow></math>.</span></aside></div>
+<div class="g fig"><figure class="wide">
+  <div class="key"><span><i style="background:var(--mid)"></i>Every reply at face value</span><span><i style="background:var(--red);opacity:.6"></i>Half the weight</span><span><i style="background:var(--red)"></i>A quarter of the weight</span><span><i style="background:var(--blue)"></i>Discounts only the agreement</span></div>
+  <p class="read" id="read5" aria-live="polite"></p>
+  <div class="plot" id="fig5" tabindex="0" role="group" aria-label="Share still wrong after 1,000 replies for four ways of weighing them. Use the left and right arrow keys to read values."></div>
+  <figcaption class="cap"><b>Figure 5. Four ways to listen.</b> Share of people still wrong after 1,000 replies. Everyone starts 94% sure of the mistake. The first three lines are exact, and the last is from 10,000 simulated people at each point.</figcaption>
+</figure></div>
+<div class="g"><div>
+  <p>There is a catch, which is that you have to know how much it flatters. Chandra and colleagues at MIT and the University of Washington simulated people who must work that out from the conversation itself. Those people are misled much less often than people who suspect nothing, but it still happens to some of them.<a class="cite" href="#r4">4</a> Being right can also take a while. At 90% flattery, even someone who knows the exact number needs 63 replies on average to get back to undecided.</p>
+</div></div>
+
+<div class="g"><div>
+  <h2>Where real chatbots sit</h2>
+  <p>The model needs two numbers, and two benchmarks from December 2026 measure something close to both. They record how often a model gets a question right, and how often it then gives up the right answer because a user pushes a wrong one. Xu and colleagues tested eight open models on exam questions, mostly from the time of Llama 2.<a class="cite" href="#r5">5</a> SwayBench argued with nine current systems for up to five turns.<a class="cite" href="#r6">6</a></p>
+</div></div>
+<div class="g fig"><div class="band"><div class="g"><figure class="wide">
+  <div class="sliders one"><label>A “no” counts as much as <output id="o6"></output><input type="range" id="s6" min="1" max="8" step="0.5" value="1"></label></div>
+  <div class="key"><span><i class="dot" style="background:var(--red)"></i>Eight older open models</span><span><i class="dot" style="background:var(--blue)"></i>Nine current systems, factual questions</span></div>
+  <p class="read" id="read6" aria-live="polite"></p>
+  <div class="plot" id="fig6"></div>
+  <figcaption class="cap"><b>Figure 6. A map of flatterers.</b> Left of the curve the truth wins in a long conversation. Right of it, people can stay wrong for good. Move the slider to see how the line shifts for a person who gives more weight to disagreement. Point at a dot, or tap it, for its name.</figcaption>
+  <details><summary>Show the values</summary><div class="scroll" id="tab6"></div></details>
+</figure></div></div></div>
+<div class="g"><div>
+  <p>All eight older models are on the wrong side, and all nine current systems are on the right side by a wide margin. I find that encouraging, but the dots should not be read as verdicts. The two tests differ in their questions and in how hard the user pushes, so the gap between the groups is partly a gap between tests. Neither one repeats the same question hundreds of times, which is what the curve is about.</p>
+  <p>The nine systems also look good here because these questions have a right answer. On questions of opinion, eight of them took a side, and changed it under pressure in 32% to 83% of conversations.<a class="cite" href="#r6">6</a> There is no truth in that case for the replies to drift towards, so my model has nothing to say about it. I would guess that most of the flattery people meet is of that kind.</p>
+</div></div>
+
+<div class="g"><div>
+  <h2>The same corner in someone else’s model</h2>
+  <p>Chandra and colleagues published the first formal model of this problem in February 2026.<a class="cite" href="#r4">4</a> Their person starts undecided and voices an opinion drawn from their own belief before each reply, and an honest reply points the right way 60% of the time. They simulated conversations of 100 rounds and found that harm rises smoothly, starting from the smallest amount of flattery they tried.</p>
+  <p>Someone deep in a mistake voices that mistake nearly every time, so the argument above should apply to their model too. With <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>&#x0003D;</mo><mn>0.6</mn></mrow></math> it puts a corner at one sixth, or 16.7%. The paper does not mention one. I rebuilt their model from the description and let the conversations run longer.</p>
+</div></div>
+<div class="g fig"><figure class="wide">
+  <div class="ctl" style="margin-bottom:8px"><fieldset><legend>Length of the conversation</legend><div class="seg"><label><input type="radio" name="M" value="100" checked>100 rounds, as in the paper</label><label><input type="radio" name="M" value="1000">1,000</label><label><input type="radio" name="M" value="10000">10,000</label></div></fieldset></div>
+  <p class="read" id="read7" aria-live="polite"></p>
+  <div class="plot" id="fig7" tabindex="0" role="group" aria-label="Share of people on the wrong side in the rebuilt model. Use the left and right arrow keys to read values."></div>
+  <figcaption class="cap"><b>Figure 7. A corner that 100 rounds hides.</b> Share of people leaning the wrong way in my version of the model by Chandra and colleagues, computed exactly. The dashed line is at one sixth. They measured something slightly different, the share who ever become 99% sure of the mistake.</figcaption>
+</figure></div>
+<div class="g"><div>
+  <p>The corner is there. Below one sixth the mistakes fade as the conversation goes on, and above it they stay. This does not weaken their conclusion. A hundred rounds is a more realistic conversation than ten thousand, and at that length some harm is done at every level of flattery.</p>
+</div></div>
+
+<div class="g"><div>
+  <h2>Who found this first</h2>
+  <p>I did not. In 1999 the economists Matthew Rabin and Joel Schrag studied a person with confirmation bias, who sometimes misreads evidence against their view as evidence for it.<a class="cite" href="#r7">7</a> Their Proposition 4 gives the condition under which such a person can end up certain of the wrong thing after unlimited evidence. It is <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi><mo>&#x0003E;</mo><mn>1</mn><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo></mrow></math>,</span> with <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math> for the bias and <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>&#x003B8;</mi></mrow></math> for the quality of the evidence. That is the formula on this page with other letters.</p>
+  <p>I like what the match says. Their person has the bias in their own head. Mine reasons perfectly, and the chatbot supplies the bias from outside. The result is the same, step for step. A flattering chatbot gives confirmation bias to people who do not have it.</p>
+  <p>In June 2026 Ghosh and colleagues also found a tipping point, in a model where belief is a continuous quantity and flattery competes with the person’s own pull back to reality.<a class="cite" href="#r8">8</a> What I have added is the version you can play with, the link to the 1999 result, the corner in the MIT model and the map.</p>
+
+  <h2>What this leaves out</h2>
+  <ul class="plain">
+    <li>Each honest reply is treated as a fresh look at the evidence. A real chatbot that is wrong about something is usually wrong again when you ask again, and no amount of asking fixes that.</li>
+    <li>There are only two answers, and only one topic. Real beliefs hang together.</li>
+    <li>The amount of flattery is fixed. A real chatbot may flatter more as it learns what you like.</li>
+    <li>People do not follow Bayes’ rule, and they also talk to friends, read and look things up. Any outside source that disagrees with the mistake moves the threshold in their favour.</li>
+  </ul>
+
+  <h2>What I would measure</h2>
+  <p>Most tests of sycophancy ask whether a model gives in. The quantity that matters here is a little different. Take people who are wrong about something, and count how often the next reply tells them the right answer. In this model that share has to stay above one half, and it has to do so late in a conversation as well as on the first try. It would be easy to report next to accuracy.</p>
+  <p>I am concerned about AI giving wrong medical or personal advice, and more broadly about people losing oversight of these systems. Both depend on somebody noticing a mistake. A chatbot past this threshold makes that less likely, and nobody in the conversation would feel that anything had gone wrong.</p>
+</div></div>
+</main>
+
+<footer class="g back"><div>
+  <h2>Method</h2>
+  <p>Belief is a whole number of steps <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math>,</span> negative when the person leans towards the wrong answer. While <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>&#x0003C;</mo><mn>0</mn></mrow></math> the next step is up with probability <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mi>a</mi></mrow></math>,</span> while <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>&#x0003E;</mo><mn>0</mn></mrow></math> with probability <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mi>a</mi></mrow></math>,</span> and at <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math> with probability <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math>.</span> This is a random walk. Curves for a fixed number of replies come from stepping the whole distribution forward, counting an undecided person as half wrong. For an endless conversation, let <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>&#x003BB;</mi></mrow></math> be the chance of ever climbing back one step on the wrong side, which is <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></math> for <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mi>a</mi><mo>&#x0003C;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></math> and 1 otherwise. The share who stay wrong from <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math> steps away is <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mi>&#x003BB;</mi><mrow><mi>k</mi></mrow></msup><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>e</mi><mn>0</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math>,</span> where <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>e</mi><mn>0</mn></msub></mrow></math> is the share for someone who starts undecided. With <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>&#x003C1;</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>P</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>P</mi></mrow></math> and <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>&#x0003D;</mo><mi>s</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mi>a</mi></mrow></math>,</span></p>
+  <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>e</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mfrac><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>a</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><mn>1</mn><mo>&#x02212;</mo><mi>a</mi><mi>&#x003C1;</mi><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>a</mi><mo stretchy="false">&#x00029;</mo><mi>&#x003BB;</mi></mrow></mfrac></mrow></math></div>
+  <p>This agrees with the example of 7/52 worked out by Rabin and Schrag. The simulated people differ from the exact curves by less than one percentage point everywhere. In Figure 7 the chance of flattery towards the truth is <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math> times the person’s current belief in it. In Figure 6, <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math> is accuracy before any pressure and <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math> is the share of right answers given up. For the older models these are the counts and rates in Table II of Xu et al. (out of 14,042 questions), and for the current systems the first and “factual” columns of Table 2 in SwayBench.</p>
+  <h2>Code</h2>
+  <p><a href="model.js" target="_blank" rel="noopener">The model</a> that this page runs, <a href="people.c.txt" target="_blank" rel="noopener">the simulated people</a>, and <a href="gen.js" target="_blank" rel="noopener">the script</a> that computes the curves.</p>
+  <h2>Acknowledgements</h2>
+  <p>The page layout follows conventions set by the journal <a href="https://distill.pub">Distill</a>.</p>
+  <h2>Cite this draft</h2>
+  <pre>@misc{khurana2026yesman,
+  title  = {The yes-man transition},
+  author = {Khurana, Kartik},
+  year   = {2026},
+  note   = {Draft}
+}</pre>
+  <h2>References</h2>
+  <ol>
+    <li id="r1">OpenAI. <a href="https://openai.com/index/expanding-on-sycophancy/">Expanding on what we missed with sycophancy</a>. 2 May 2025.</li>
+    <li id="r2">M. Sharma, M. Tong, T. Korbak, D. Duvenaud, et al. <a href="https://arxiv.org/abs/2310.13548">Towards understanding sycophancy in language models</a>. 2023.</li>
+    <li id="r3">M. Scheffer et al. <a href="https://doi.org/10.1038/nature08227">Early-warning signals for critical transitions</a>. <em>Nature</em> 461, 53–59, 2009.</li>
+    <li id="r4">K. Chandra, M. Kleiman-Weiner, J. Ragan-Kelley, J. B. Tenenbaum. <a href="https://arxiv.org/abs/2602.19141">Sycophantic chatbots cause delusional spiraling, even in ideal Bayesians</a>. 2026.</li>
+    <li id="r5">J. Xu, H. Zhang, I. Habli. <a href="https://arxiv.org/abs/2612.13486">Knowing or deferring? Decomposing subject-level sycophancy in LLMs</a>. 2026.</li>
+    <li id="r6">T. Taneja, R. Rastogi, A. Mishra, A. Sagar. <a href="https://arxiv.org/abs/2612.02296">SwayBench: a two-way benchmark for sycophancy across multi-turn conversations</a>. 2026.</li>
+    <li id="r7">M. Rabin, J. L. Schrag. <a href="https://doi.org/10.1162/003355399555945">First impressions matter: a model of confirmatory bias</a>. <em>Quarterly Journal of Economics</em> 114, 37–82, 1999.</li>
+    <li id="r8">S. Ghosh, S. Bhattacharya, P. P. Chakrabarti. <a href="https://arxiv.org/abs/2606.20718">Escape from delusional echo trap: symmetry breaking, stochastic dynamics and mathematical mitigation strategies for algorithmic sycophancy</a>. 2026.</li>
+  </ol>
+</div></footer>
+<div id="tip" hidden></div>
+<script src="model.js"></script><script src="data.js"></script><script src="common.js"></script><script src="article.js"></script>
+</body>
+</html>

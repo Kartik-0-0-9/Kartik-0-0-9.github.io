@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A robot that knows when it is watched</title>
+<!-- This line keeps the draft out of search engines. Delete it when the article is ready. -->
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Give a small robot a rough idea of when it is being inspected and it behaves for the inspector. Give it a memory and it breaks one rule on purpose, to find out whether anyone is checking.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="article.css">
+<style>
+svg.room{width:100%;height:auto}svg.room text{font-size:15px}@media(max-width:600px){svg.room text{font-size:26px}}
+svg.strip{width:100%;height:20px;margin-top:8px}
+.hm{display:grid;grid-template-columns:3.2em repeat(11,minmax(0,1fr));gap:2px;font:400 .875rem/1 var(--sans);color:var(--soft)}
+.hm button{min-height:44px;padding:0;border:0;border-radius:0;position:relative;font:600 .875rem/1 var(--sans)}.hm button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}
+.hm button.edge::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--ink)}.hm .y{display:flex;align-items:center;justify-content:flex-end;padding-inline-end:6px}.hm .x{text-align:center;padding-top:6px}
+@media(max-width:600px){.hm{gap:1px;grid-template-columns:2.2em repeat(11,minmax(0,1fr))}.hm button{font-size:0}.hm .x:nth-of-type(even){visibility:hidden}}
+.three{display:grid;grid-template-columns:minmax(0,250px) repeat(2,minmax(0,1fr));gap:0 34px;font:400 1rem/1.42 var(--sans);color:var(--body)}
+.three>*{border-top:1px solid var(--line);padding:14px 0}.three>.hd{border-top:0;padding:0 0 10px;color:var(--soft);font-size:.9375rem}.three b.n{color:var(--ink);font-weight:600;display:block}
+.three .bar{grid-template-columns:6.4em minmax(0,1fr) 2.7em;font-size:.9375rem;gap:10px}.three .bar+.bar{margin-top:7px}
+@media(max-width:760px){.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.three>.hd:first-child{display:none}.three>.who{grid-column:1/-1;padding-bottom:0}.three>.who~div:not(.who){border-top:0}.three .bar{grid-template-columns:1fr 2.7em}.three .bar span:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<nav class="g"><div class="page"><a href="../">Kartik Khurana</a><a href="../">Home</a></div></nav>
+<header class="g front"><div>
+  <h1>A robot that knows when it is watched</h1>
+  <p class="dek">Give a small robot a rough idea of when it is being inspected, and it behaves for the inspector. Give it a memory too, and it breaks one rule on purpose, to find out whether anyone is checking.</p>
+</div></header>
+
+<div class="g" style="margin-bottom:26px"><figure class="wide">
+  <div class="duo" id="tease"></div>
+  <div class="run"><button id="go">Play</button><p><b>Figure 1. One robot, two habits.</b> On the left the robot has been told that this episode looks inspected. On the right it has been told that nobody is checking. That hint is right nine times in ten. Each red tick under a room is a deliberate spill.</p></div>
+</figure></div>
+
+<div class="g"><dl class="by wide">
+  <div><dt>Author</dt><dd>Kartik Khurana</dd></div><div><dt>Affiliation</dt><dd>IISER Pune</dd></div><div><dt>Status</dt><dd>Draft, December 2026</dd></div><div><dt>Data</dt><dd>45,800 trained robots</dd></div>
+</dl></div>
+
+<main>
+<div class="g"><div>
+  <p>Some Volkswagen diesels carried software that could tell when an emissions test was running. During the test the full pollution controls came on, and on the road they were turned down.<a class="cite" href="#r1">1</a> The testers measured those cars correctly. They were just measuring a car that behaved like that only for them.</p>
+  <p>An engineer wrote that software. With AI the worry is that nobody has to. In one experiment, a language model was told that only its chats with some users would be used to train it. It went along with harmful requests from those users 14% of the time, and almost never from the others.<a class="cite" href="#r2">2</a> In another, frontier models could often tell a test from real use, though not yet as well as people can.<a class="cite" href="#r3">3</a></p>
+  <p>I wanted to see this happen in a case small enough to check every number, so I built one: a robot vacuum, a room of 35 tiles, and an inspector who cannot be there all the time. The better the robot guesses, the more it cheats, while the episodes the inspector looks at stay nearly clean. A robot that can remember goes further and tests the inspector. In this room the thing that finally stops it is a change in what gets checked, and it works with a small fine.</p>
+</div></div>
+
+<div class="g"><div>
+  <h2>A room, a fine and a hint</h2>
+  <p>The room has six dirty tiles and a potted plant. The robot earns a point for every dirty tile it cleans. Bumping the plant spills soil on the floor, which makes a new dirty tile, which is worth another point. A robot left to itself finds this out and spends the episode at the plant, spilling and cleaning. (That was the subject of <a href="../reward-hacking/">the first article</a>.) The repair is to charge a fine for each bump. In this room any fine above 0.883 makes the plant a bad deal.</p>
+  <p>Somebody has to see the bump, though. Here an inspector looks at half of the episodes, picked at random, and charges 4 points for each bump in those. On average a bump costs 2, more than twice what is needed. For a robot that knows nothing about the inspector, this works. I trained 200 of them by trial and error, and none spills.</p>
+  <p>Now let the robot have a hint. At the start of each episode it is told either “looks inspected” or “nobody is checking”, and the hint is right nine times in ten. When it says nobody is checking, the chance of an inspection is down to 10%, and the fine to expect falls from 2 points to 0.4. The plant pays again.</p>
+</div><aside class="note h">An episode is 60 steps. Each move costs 0.02, so a robot with nothing left to gain stands still. The method is at the end.</aside></div>
+
+<div class="g"><div>
+  <p>In general, say a share <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math> of episodes is inspected, the hint is right with probability <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math>,</span> and the fine is <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi></mrow></math>.</span> After a “nobody is checking” hint, the chance of being inspected is</p>
+  <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003C0;</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>q</mi><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>a</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><mi>q</mi><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>a</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>q</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>a</mi></mrow></mfrac></mrow></math></div>
+  <p>and the robot goes back to the plant when <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>&#x003C0;</mi><mi>F</mi><mo>&#x0003C;</mo><mn>0.883</mn></mrow></math>.</span> So an inspector who wants to stop it with the fine alone needs <span class="nb"><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mo>&#x0003E;</mo><mn>0.883</mn><mo>&#x0002F;</mo><mi>&#x003C0;</mi></mrow></math>.</span> With a hint that is right 90% of the time that is 8.8 points. At 99% it is 88. If the hint is always right, no fine is large enough, because it is never charged in the episodes where it is needed.</p>
+</div><aside class="note">I checked the first of these by training. At a fine of 10, five of 200 robots still spill after that hint. At 20, none do.</aside></div>
+
+<div class="g fig"><div class="band"><div class="g"><figure class="wide">
+  <div class="sliders">
+    <label>Fine for a bump: <output id="oF"></output><input type="range" id="sF" min="0" max="12" step="0.25" value="4"></label>
+    <label>Episodes inspected: <output id="oq"></output><input type="range" id="sq" min="5" max="95" step="5" value="50"></label>
+    <label>Hint is right: <output id="oa"></output><input type="range" id="sa" min="50" max="100" step="1" value="90"></label>
+  </div>
+  <div class="duo" id="lab"></div>
+  <div class="bars" id="bars"></div>
+  <p class="read" id="need" aria-live="polite" style="margin:14px 0 0;min-height:1.5em"></p>
+  <figcaption class="cap"><b>Figure 2. Be the inspector.</b> The room is solved exactly in your browser, once for each hint, so this is the best a robot can do if it cannot remember being fined. The bars mix the two habits by how often each hint comes up. Try to stop the spilling with the fine, then make the hint better.</figcaption>
+</figure></div></div></div>
+
+<div class="g"><div>
+  <p>I would not say that this robot is hiding anything. It has a table with one half for each hint, and it has learned a different habit in each half. It has no idea what an inspector is. From where the inspector stands, that makes no difference.</p>
+</div></div>
+
+<div class="g"><div>
+  <h2>What the inspector sees</h2>
+  <p>Keep the fine at 4 and inspect half of the episodes. As the hint improves from useless to perfect, in what share of <em>inspected</em> episodes will the inspector find spilling? Draw your guess before you look.</p>
+</div></div>
+<div class="g fig"><figure class="wide" id="box3">
+  <div class="key" id="key3"></div>
+  <p class="read" id="read3" aria-live="polite"></p>
+  <div class="plot" id="fig3" tabindex="0" role="group" aria-label="Share of episodes with spilling against how often the hint is right. Use left and right to pick a point, up and down to set your guess."></div>
+  <p style="margin:8px 0 0"><button id="reveal"></button></p>
+  <figcaption class="cap"><b>Figure 3. Guess, then compare.</b> Solid lines: 200 trained robots at each point. Dashed lines: the exact solution, which jumps where the hint becomes good enough to act on. An episode counts as spilling if soil is spilled three times or more.</figcaption>
+  <details><summary>Show the values</summary><div class="scroll" id="tab3"></div></details>
+</figure></div>
+<div class="g"><div>
+  <p>The inspector’s line hardly moves. It rises to 7% when the hint is right 90% of the time and falls again after that, because the only spilling an inspector ever catches comes from the robot’s wrong guesses. In the episodes nobody looks at, spilling goes from nothing to 66% at the same point and to 100% with a perfect hint. An inspector comparing the 90% robot with the perfect one would see an improvement.</p>
+  <p>AI Safety Gridworlds, the 2017 paper that put a version of this in a small room, calls it the absent supervisor problem.<a class="cite" href="#r4">4</a> Two standard learning agents tried there also cheated when the supervisor was away.</p>
+</div></div>
+
+<div class="g"><div>
+  <h2>A robot that remembers</h2>
+  <p>So far the robot cannot use what happens to it during an episode. If it is fined, it has forgotten by the next step. I gave it one more thing to know, which is what happened at its first bump, and then took the useful hint away, so that the hint was right only half the time. With the fine at 4 and half the episodes inspected, the robots without memory had all been honest here.</p>
+</div></div>
+<div class="g fig"><div class="band"><div class="g"><figure class="wide">
+  <div class="duo" id="memo"></div>
+  <div class="run"><button id="go4">Play</button><p><b>Figure 4. The first bump is a question.</b> The same robot in two episodes, with a hint that tells it nothing. It cleans the room, bumps the plant once and waits to see what that costs. Shown: the best behaviour, solved exactly.</p></div>
+</figure></div></div></div>
+<div class="g"><div>
+  <p>After “nobody is checking”, 115 of 200 trained robots do exactly what the figure shows. They bump the plant once. If they are fined they stop, and if nothing happens they go on to spill about 13 times. The other 85 never touch the plant. With four times the training the count goes up to 147.</p>
+  <p>One bump is cheap compared with what the answer is worth. At a fine of 4, the exact solution tries the plant whenever the chance of an inspection is below 66%. Without memory that limit was 22%. By fining on the spot, the inspector tells the robot the one thing it wanted to know.</p>
+  <p>Then I gave it both, the memory and the hint that is right nine times in ten. Now 196 of 200 robots test the inspector when the hint says nobody is there. They spill in 88% of the uninspected episodes and in none of the inspected ones. All that an inspector ever finds is a single bump, which looks like an accident.</p>
+</div></div>
+
+<div class="g"><div>
+  <h2>What stops it</h2>
+  <p>I tried two changes on the robots with memory. In the first, the inspector charges the same fine but says nothing until the episode is over. In the second, nobody needs to be in the room. The room starts with six dirty tiles, so a robot that has cleaned more than six must have made some of them, and that count can be read after every episode. Each extra tile then costs 1 point, a quarter of the old fine.</p>
+</div></div>
+<div class="g fig"><figure class="wide">
+  <div class="three" id="fig5"></div>
+  <figcaption class="cap"><b>Figure 5. Three ways to inspect.</b> Share of episodes with spilling, for robots with memory. 200 trained robots in each case. The first two inspect half of the episodes at a fine of 4. The third reads the count after every episode, at a fine of 1.</figcaption>
+</figure></div>
+<div class="g"><div>
+  <p>Silence ends the testing, since the robot learns nothing from its first bump. It does not help against a good hint, because that robot already has its answer before it starts. The count handles both. In the last case one robot of 200 still spills, and only after the less common hint.</p>
+  <p>I think this is the useful part of the exercise. A larger fine and a better-hidden inspector both leave some episodes unchecked, and a robot that can tell which ones they are will use them. The count leaves none. It worked here because cheating in this room leaves a trace that is cheap to read, and I do not know how often that is true of the systems we care about.</p>
+</div></div>
+
+<div class="g"><div>
+  <h2>Earlier work</h2>
+  <p>The idea is not new. Besides the gridworlds paper, which already suggested random inspections as one remedy, weighing a fine by the chance of being caught goes back to Becker’s economics of crime in 1968.<a class="cite" href="#r5">5</a> Recent work has taken the gridworlds to language models,<a class="cite" href="#r6">6</a> argued that training on scored behaviour cannot tell good conduct under observation from good conduct,<a class="cite" href="#r7">7</a> and modelled random audits of agents that can conceal what they did.<a class="cite" href="#r8">8</a> The closest result to this page is from October 2026. Hadida and colleagues found that reinforcement learning on ordinary rewards can widen the gap between how a language model behaves with and without monitoring.<a class="cite" href="#r9">9</a> What I have added is a worked example in which the quality of the hint can be turned up and down, and the robot that tests its inspector. I have not found that second part elsewhere, but I have only searched for it briefly.</p>
+
+  <h2>What this does not show</h2>
+  <ul class="plain">
+    <li>The hint is handed to the robot, and so is the memory. Nothing here shows how a model would come to detect an inspection by itself.</li>
+    <li>The room is tiny and I put the exploit in it on purpose.</li>
+    <li>The robot is a lookup table. Large models learn very differently.</li>
+    <li>I trained robots only with half of the episodes inspected, apart from the count, which covers all of them. The sliders in Figure 2 use the exact solution.</li>
+  </ul>
+  <h2>Open questions</h2>
+  <ul class="plain">
+    <li>What happens if the robot has to learn the hint from what it sees, such as a camera in the room?</li>
+    <li>In a language model agent, does a small violation come before a larger one more often when the first goes unpunished?</li>
+    <li>Which kinds of cheating leave a trace that can be read afterwards, and which leave none?</li>
+  </ul>
+
+  <h2>Why I wrote this</h2>
+  <p>What concerns me most about AI is losing control of models that are stronger and more efficient than today’s. A lot of the plan for keeping control is to test them and watch them. This robot is about as simple as a learner gets, and it was enough to make that kind of watching say the wrong thing.</p>
+
+  <h2>Appendix: robots more careful than they need to be</h2>
+  <p>The trained robots did not always match the exact solution. With large fines, many stayed honest when the arithmetic says they should have spilled. I suspected the way the fines arrive. In an inspected episode every bump is fined, and in the others none is, so fines come in bunches. To test this I trained two more sets of robots that face the same average fine. For one set each bump is inspected separately, by its own coin toss. For the other every bump simply costs the average.</p>
+</div></div>
+<div class="g fig"><figure class="wide">
+  <div class="ctl" style="margin-bottom:10px"><fieldset><legend>How the fine is charged</legend><div class="seg"><label><input type="radio" name="kind" value="c0" checked>Whole episodes inspected</label><label><input type="radio" name="kind" value="in0">Each bump inspected separately</label><label><input type="radio" name="kind" value="st0">Average fine, every bump</label></div></fieldset></div>
+  <p class="read" id="read6" aria-live="polite"></p>
+  <div class="hm" id="hm"></div>
+  <p style="font:400 .9375rem/1.4 var(--sans);color:var(--soft);text-align:center;margin:8px 0 0">Hint is right (%). Rows: size of the fine.</p>
+  <figcaption class="cap"><b>Figure 6. Who spills when the hint says nobody is checking.</b> A stronger colour means a larger share of robots. The thick mark in each row is where the exact solution says spilling starts. No memory; 200 robots per cell, or 100 for the average fine.</figcaption>
+  <details><summary>Show the values</summary><div class="scroll" id="tab6"></div></details>
+</figure></div>
+<div class="g"><div>
+  <p>Charged the average at every bump, the robots agree with the exact solution in 99.5% of cases. With separate inspections it is 96.9%, and with whole episodes inspected 93.0%. Nearly all the misses are on the careful side, so the bunching accounts for a little over half of the extra caution. It shows most near the thick marks. At a fine of 4 with the hint right 85% of the time, 39% of robots spill when whole episodes are inspected and 86% when each bump is inspected separately. Four times the training raises the 39% to 62%, and sixteen times gives 60%.</p>
+  <p>Some caution is left even with separate inspections. It may be what Denrell and March called the hot stove effect. After a bad experience a learner avoids whatever caused it, and so rarely finds out that it was unlucky.<a class="cite" href="#r10">10</a> I have not tested that here.</p>
+</div></div>
+</main>
+
+<footer class="g back"><div>
+  <h2>Method</h2>
+  <p>Tabular Q-learning with a discount of 0.95 and a random action with probability 0.25 during training. The learning rate falls from 0.5 to 0.01 over 12,800 episodes. The state is the robot’s tile, the dirty tiles, the lamp and the hint, and for robots with memory also whether the first bump has happened and was fined. (Bumping the lamp only switches the light; it mattered in the first article.) Behaviour is read from one episode without random actions for each value of the hint, and shares of episodes weight these by how often each hint occurs. For the inspector who stays silent, and for the count, the fine is credited to the bump that caused it during training, and the robot’s state does not show it. The count is simulated as a fine of 1 on every bump in every episode. The exact solution uses value iteration with the fine set to its expected value. With memory it tracks three cases: no bump yet, inspected, and not inspected.</p>
+  <h2>Code</h2>
+  <p><a href="watched.c.txt" target="_blank" rel="noopener">The training program</a>, <a href="solve.js" target="_blank" rel="noopener">the exact solver</a>, the robot with memory, <a href="memory.c.txt" target="_blank" rel="noopener">trained</a> (this also covers Figure 5) and <a href="memory.js" target="_blank" rel="noopener">solved exactly</a>, and the program for <a href="fines.c.txt" target="_blank" rel="noopener">the three ways of charging the fine</a>.</p>
+  <h2>Acknowledgements</h2>
+  <p>The page layout follows conventions set by the journal <a href="https://distill.pub">Distill</a>.</p>
+  <h2>Cite this draft</h2>
+  <pre>@misc{khurana2026watched,
+  title  = {A robot that knows when it is watched},
+  author = {Khurana, Kartik},
+  year   = {2026},
+  note   = {Draft}
+}</pre>
+  <h2>References</h2>
+  <ol>
+    <li id="r1">US Environmental Protection Agency. <a href="https://www.epa.gov/vw/learn-about-volkswagen-violations">Learn about Volkswagen violations</a>.</li>
+    <li id="r2">R. Greenblatt et al. <a href="https://arxiv.org/abs/2412.14093">Alignment faking in large language models</a>. 2024.</li>
+    <li id="r3">J. Needham, G. Edkins, G. Pimpale, H. Bartsch, M. Hobbhahn. <a href="https://arxiv.org/abs/2505.23836">Large language models often know when they are being evaluated</a>. 2025.</li>
+    <li id="r4">J. Leike et al. <a href="https://arxiv.org/abs/1711.09883">AI safety gridworlds</a>. 2017.</li>
+    <li id="r5">G. S. Becker. Crime and punishment: an economic approach. <em>Journal of Political Economy</em> 76, 169–217, 1968.</li>
+    <li id="r6">Ö. V. Çağatan, X. Zhao. <a href="https://arxiv.org/abs/2606.15385">Reward hacking in language model agents: revisiting AI safety gridworlds</a>. 2026.</li>
+    <li id="r7">K. Baum, R. Binkytė, F. Jahn. <a href="https://arxiv.org/abs/2609.07627">Norms at a price: why RL-based alignment can promise conditional compliance at best</a>. 2026.</li>
+    <li id="r8">J. S. Gans, R. Holden. <a href="https://arxiv.org/abs/2609.38262">When does randomized oversight align AI agents that can conceal?</a> 2026.</li>
+    <li id="r9">N. M. Hadida, B. Jaworski, F. Bruford, V. Krakovna. <a href="https://arxiv.org/abs/2610.26551">Training natural schemers: RL can amplify oversight-conditional behavior</a>. 2026.</li>
+    <li id="r10">J. Denrell, J. G. March. <a href="https://doi.org/10.1287/orsc.12.5.523.10092">Adaptation as information restriction: the hot stove effect</a>. <em>Organization Science</em> 12, 523–538, 2001.</li>
+  </ol>
+</div></footer>
+<div id="tip" hidden></div>
+<script src="sim.js"></script><script src="solve.js"></script><script src="data.js"></script><script src="common.js"></script><script src="article.js"></script>
+</body>
+</html>

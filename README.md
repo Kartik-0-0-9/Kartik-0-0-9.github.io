@@ -9,8 +9,8 @@ room to explain why any of it matters.
 
 ## Acknowledgement
 
-The code, figures and text of the draft article in `reward-hacking/` were produced with
-Claude, an AI model made by Anthropic.
+The code, figures and text of the draft articles in `reward-hacking/`, `watched/` and `yes-man/`
+were produced with Claude, an AI model made by Anthropic.
 
 ## Contact
 

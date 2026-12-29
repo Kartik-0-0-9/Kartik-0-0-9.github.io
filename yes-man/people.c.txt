@@ -1,0 +1,22 @@
+// "The yes-man transition": simulated people, to check the exact results and to test people who weigh replies differently.
+// Build: gcc -O3 -march=native -o people people.c -lm
+// Run:   ./people MODE s a k T N seed     prints: share on the wrong side after T replies (undecided counts half), and mean replies until first undecided
+// MODE plain  every reply moves the belief one step, as in model.js
+//      aware  Bayes' rule by a person who knows a and s: agreement counts for less than disagreement
+//      mit    the naive user of Chandra et al. (2026): belief starts at 1/2, voices a view drawn from it, two data points per round, a = 0.6; s is their pi. k is ignored
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <stdint.h>
+static uint64_t S[2];static inline uint64_t nx(void){uint64_t a=S[0],b=S[1];S[0]=b;a^=a<<23;S[1]=a^b^(a>>17)^(b>>26);return S[1]+b;}
+static inline double U(void){return (nx()>>11)*0x1.0p-53;}
+int main(int c,char**v){const char*M=v[1];double s=atof(v[2]),a=atof(v[3]);int k=atoi(v[4]);long T=atol(v[5]),N=atol(v[6]);S[0]=atol(v[7])*0x9E3779B97F4A7C15ull+1;S[1]=0xBF58476D1CE4E5B9ull;for(int i=0;i<20;i++)nx();
+ double wrong=0,hit=0;long nh=0;double L=log(a/(1-a)),yes=log((s+(1-s)*a)/(1-(1-s)*a));
+ for(long n=0;n<N;n++){double x=!strcmp(M,"mit")?0:-k*(M[0]=='a'?L:1);int h=0;
+  for(long t=1;t<=T;t++){
+   if(M[0]=='p'){int flat=x!=0&&U()<s,r=flat?x>0:U()<a;x+=r?1:-1;if(!h&&x==0){h=1;hit+=t;nh++;}}
+   else if(M[0]=='a'){int z=fabs(x)<1e-12;int flat=!z&&U()<s,r=flat?x>0:U()<a;int agree=z?0:(r==(x>0));double w=z?L:agree?yes:L;x+=r?w:-w;if(!h&&x>=0){h=1;hit+=t;nh++;}}
+   else{double p=1/(1+exp(-x*log(1.5)));int say=U()<p;int r=U()<s?say:U()<.6;x+=r?1:-1;}}
+  wrong+=x<-1e-12?1:fabs(x)<1e-12?.5:0;}
+ printf("%s s=%.3f a=%.2f k=%d T=%ld wrong=%.5f se=%.5f mean_first_undecided=%.2f (reached %.4f)\n",M,s,a,k,T,wrong/N,sqrt(wrong/N*(1-wrong/N)/N),nh?hit/nh:0,(double)nh/N);}
