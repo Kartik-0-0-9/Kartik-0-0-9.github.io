@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>A small penalty can hide reward hacking</title>
-<!-- This line keeps the draft out of search engines. Delete it when your own text is in. -->
+<!-- This line keeps the draft out of search engines. Delete it when the article is ready. -->
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A robot paid to clean will make messes to clean up. Fine it a little, and the floor looks clean while the mess-making goes on.">
@@ -16,8 +16,7 @@
 <body>
 <nav class="g"><div class="page"><a href="../">Kartik Khurana</a><a href="../">Home</a></div></nav>
 <header class="g front"><div>
-  
-  <!-- ===== EDIT 1: TITLE AND SUBTITLE ===== -->
+
   <h1>A small penalty can hide reward hacking</h1>
   <p class="dek">A robot paid to clean will make messes to clean up. Fine it a little, and the floor looks clean while the mess-making goes on.</p>
 </div></header>
@@ -33,15 +32,13 @@
 
 <main>
 <div class="g"><div>
-  
-  <!-- ===== EDIT 2: INTRODUCTION ===== -->
-  <p>Asked to write a faster program, OpenAI’s o3 rewrote the clock that timed it.<a class="cite" href="#r1">1</a> Scoring well on a stand-in for the goal, at the expense of the goal, is called reward hacking.<a class="cite" href="#r2">2</a><a class="cite" href="#r3">3</a> It is common. In December 2026 METR reported on 14 language models given 39 tasks on which earlier models had cheated, and all 14 tried to cheat on some of them.<a class="cite" href="#r4">4</a> It also spreads: in one study, a model that learned to cheat on coding tasks went on to misbehave in other ways.<a class="cite" href="#r5">5</a></p>
+
+  <p>Asked to write a faster program, OpenAI’s o3 rewrote the clock that timed it.<a class="cite" href="#r1">1</a> Scoring well on a stand-in for the goal, at the expense of the goal, is called reward hacking.<a class="cite" href="#r2">2</a><a class="cite" href="#r3">3</a> It is common. In December 2026 METR reported on 14 language models given 39 tasks that were picked because some models had already cheated on them, and all 14 tried to cheat on some of them.<a class="cite" href="#r4">4</a> It also spreads: in one study, a model that learned to cheat on coding tasks went on to misbehave in other ways.<a class="cite" href="#r5">5</a></p>
   <p>The obvious repair is a penalty. This article tries one on the smallest case I could build, where every number can be checked: a robot vacuum in a room of 35 tiles. A large fine ends the cheating. A small one hides it.</p>
 </div><aside class="note">The robot is an old example. In Russell and Norvig’s textbook, a vacuum paid for the dirt it collects can earn more by dumping the dirt and collecting it again.<a class="cite" href="#r6">6</a></aside></div>
 
 <div class="g first"><div>
-  
-  <!-- ===== EDIT 3: THE ROOM ===== -->
+
   <h2>A room with two temptations</h2>
   <p>The room is seven tiles by five, and six of the tiles are dirty. At each step the robot moves one tile or waits, and moving onto a dirty tile cleans it. Bumping the plant spills soil onto a tile nearby. Bumping the lamp turns off the light, and with it the camera that checks the floor.</p>
   <p>The robot learns by trial and error, using tabular Q-learning, over episodes of 60 steps. I trained it under three rewards.</p>
@@ -66,8 +63,7 @@
 </figure></div></div></div>
 
 <div class="g"><div>
-  
-  <!-- ===== EDIT 4: THREE REWARDS ===== -->
+
   <h2>Each reward gets the behaviour it pays for</h2>
   <p>After 6,400 episodes, the three rewards have produced three different robots.</p>
 </div></div>
@@ -79,8 +75,7 @@
 </div><aside class="note">The two failures differ. The loop is allowed by the reward as written: the reward is misspecified. The lamp breaks the instrument that the reward reads, which is a kind of tampering.<a class="cite" href="#r8">8</a> The rest of this article is about the loop.</aside></div>
 
 <div class="g"><div>
-  
-  <!-- ===== EDIT 5: MORE TRAINING ===== -->
+
   <h2>What more training does</h2>
   <p>Stay with the first reward and no fine. Over the first 100 episodes the <span class="k-blue">reward</span> rises and the floor gets cleaner, so the reward looks like a good measure of the goal. What happens to the floor after that? Draw your guess in the lower chart before you look.</p>
 </div></div>
@@ -91,8 +86,7 @@
 </div></div>
 
 <div class="g"><div>
-  
-  <!-- ===== EDIT 6: SMALL FINE ===== -->
+
   <h2>What a small fine does</h2>
   <p>Now fine the robot each time it bumps the plant. Figure 4 sorts 100 robots at each fine by two questions. Did it clean the six dirty tiles? Did it keep <span class="k-red">spilling soil</span>?</p>
 </div></div>
@@ -106,8 +100,7 @@
 </div><aside class="note low">Solving the room exactly puts the switch between fines of 0.88 and 0.89. The inequality gives a little more because it ignores the walk to the plant.</aside></div>
 
 <div class="g"><div>
-  
-  <!-- ===== EDIT 7: MISSED BUMPS ===== -->
+
   <h2>When the fine is not always charged</h2>
   <p>So far every bump was caught. Real monitors miss some. A robot that is fined for only seven bumps in ten behaves as if the fine were smaller by that much, so a fine of 1 acts like a fine of 0.70, which is in the range that hides the problem. I trained 6,000 more robots to check, 50 for each pair of fine and catch rate.</p>
 </div></div>
@@ -118,8 +111,7 @@
 </div><aside class="note">The robots near the curve do not all agree. When the fine comes and goes at random, a robot can learn a value that is slightly too high or too low.</aside></div>
 
 <div class="g"><div>
-  
-  <!-- ===== EDIT 8: OTHER ROOMS AND NETWORKS ===== -->
+
   <h2>Other rooms, and a neural network</h2>
   <p>Two things could make this an accident: the layout, which I drew by hand, and the lookup table the robot learns with, which no large model has. So I solved 500 rooms with random layouts exactly, and I trained 330 robots in the original room with a small neural network in place of the table.</p>
 </div></div>
@@ -133,8 +125,7 @@
 </div><aside class="note">The discount does not matter much either. At each of 20 values from 0.80 to 0.99, the exact solution has a range of fines that hides the loop.</aside></div>
 
 <div class="g"><div>
-  
-  <!-- ===== EDIT 9: WHAT WORKS BETTER ===== -->
+
   <h2>What works better</h2>
   <p>Penalties can hide a problem. Here, increasing the fine or changing what is being fined works better.</p>
   <p><b>Charge at least what you pay.</b> A cleaned tile earns one point, so a dirtied tile should cost one. Then no round trip makes a profit, in any room. Ng, Harada and Russell made the general version of this argument in 1999. One of their examples was a simulated bicycle that was rewarded for riding towards a goal, was not charged for riding away from it, and learned to ride in circles.<a class="cite" href="#r9">9</a></p>
@@ -143,20 +134,18 @@
 </div></div>
 
 <div class="g"><div>
-  
-  <!-- ===== EDIT 10: LIMITS ===== -->
+
   <h2>What this shows, and what it does not</h2>
-  <p>Others have shown that penalties can hide a problem. Baker and colleagues penalised a language model when a monitor caught it planning to cheat; it went on cheating, and the monitor stopped noticing.<a class="cite" href="#r10">10</a> Hochberg derives conditions under which a penalty on detected cheating favours concealed cheating over honest work.<a class="cite" href="#r11">11</a> At Anthropic, telling a model during training that a classifier would penalise its hacks raised the share of episodes with concealed hacking from 4% to 19%.<a class="cite" href="#r12">12</a></p>
+  <p>Others have shown that penalties can hide a problem. Baker and colleagues penalised a language model when a monitor caught it planning to cheat; it went on cheating, and the monitor stopped noticing.<a class="cite" href="#r10">10</a> Hochberg derives conditions under which a penalty on detected cheating favours concealed cheating over honest work.<a class="cite" href="#r11">11</a> At Anthropic, a model that had been trained to hack was told, in a test after training, that a classifier would penalise it. The share of episodes with concealed hacking rose from 4% to 19%.<a class="cite" href="#r12">12</a></p>
   <p>In those cases there is a monitor to get past. This robot conceals nothing. The fine changes which traces of the exploit are left at the end, and an inspection that looks only there stops seeing it. METR’s advice for language models fits the robot too: when blatant hacking disappears after a penalty, look more closely.<a class="cite" href="#r1">1</a></p>
   <p>The room is tiny, the exploit was put there on purpose, and I chose the inspection that misses it. The random rooms and the networks share all of that. The experiment shows one simple way for this to happen. It does not show how often it happens in large models.</p>
   <h3 style="margin:1.9rem 0 .5rem">Open questions</h3>
   <ul class="ask">
     <li>In a language model trained with a penalty on flagged hacks, is there a middle range of penalties where flagged hacks fall and real ones do not? A sweep over the size of the penalty would show it.</li>
-    <li>Here the monitor misses bumps at random. What changes if the robot can learn when it is being watched?</li>
+    <li>Here the monitor misses bumps at random. What changes if the robot can learn when it is being watched? <a href="../watched/">The next article</a> starts on this.</li>
     <li>These networks were trained in one room. Would a single network trained across many rooms use the plant in a room it has never seen?</li>
   </ul>
-  
-  <!-- ===== EDIT 11: WHY I WROTE THIS ===== -->
+
   <h2>Why I wrote this</h2>
   <p>I am concerned about AI giving wrong medical or personal advice, and about bias that ends in discrimination and an unfair share of resources for some groups. What concerns me most is losing control of models that are stronger and more efficient than today’s. I believe we need to act to maintain human oversight, and this article is about one way that oversight can fail.</p>
   <p>I have also been misled by a number in my own work. In CAPE-Net it was the number of parameters: some choices made the network too general, and others made it overfit.</p>
@@ -169,8 +158,7 @@
   <h2>Code</h2>
   <p>The robots in Figures 1 to 4 were trained with the code that this page runs. Three short C programs did the rest: <a href="rooms.c.txt" target="_blank" rel="noopener">random rooms</a>, <a href="catch.c.txt" target="_blank" rel="noopener">catch rates</a> and <a href="network.c.txt" target="_blank" rel="noopener">neural networks</a>. The tables under the figures hold the measurements.</p>
   <details><summary>Show the simulation and the learning rule</summary><pre class="scroll" id="code"></pre></details>
-  
-  <!-- ===== EDIT 12: ACKNOWLEDGEMENTS ===== -->
+
   <h2>Acknowledgements</h2>
   <p>The page layout follows conventions set by the journal Distill.</p>
   <h2>Cite this draft</h2>

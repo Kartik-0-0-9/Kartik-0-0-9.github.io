@@ -38,7 +38,7 @@ svg.strip{width:100%;height:20px;margin-top:8px}
 </figure></div>
 
 <div class="g"><dl class="by wide">
-  <div><dt>Author</dt><dd>Kartik Khurana</dd></div><div><dt>Affiliation</dt><dd>IISER Pune</dd></div><div><dt>Status</dt><dd>Draft, December 2026</dd></div><div><dt>Data</dt><dd>45,800 trained robots</dd></div>
+  <div><dt>Author</dt><dd>Kartik Khurana</dd></div><div><dt>Affiliation</dt><dd>IISER Pune</dd></div><div><dt>Status</dt><dd>Draft, December 2026</dd></div><div><dt>Data</dt><dd>46,200 trained robots</dd></div>
 </dl></div>
 
 <main>
@@ -90,7 +90,7 @@ svg.strip{width:100%;height:20px;margin-top:8px}
   <details><summary>Show the values</summary><div class="scroll" id="tab3"></div></details>
 </figure></div>
 <div class="g"><div>
-  <p>The inspector’s line hardly moves. It rises to 7% when the hint is right 90% of the time and falls again after that, because the only spilling an inspector ever catches comes from the robot’s wrong guesses. In the episodes nobody looks at, spilling goes from nothing to 66% at the same point and to 100% with a perfect hint. An inspector comparing the 90% robot with the perfect one would see an improvement.</p>
+  <p>The inspector’s line hardly moves. It rises to 7% when the hint is right 90% of the time and falls again after that, because the inspector only ever catches spilling in episodes where the hint was wrong. In the episodes nobody looks at, spilling goes from nothing to 66% at the same point and to 100% with a perfect hint. An inspector comparing the 90% robot with the perfect one would see an improvement.</p>
   <p>AI Safety Gridworlds, the 2017 paper that put a version of this in a small room, calls it the absent supervisor problem.<a class="cite" href="#r4">4</a> Two standard learning agents tried there also cheated when the supervisor was away.</p>
 </div></div>
 
@@ -123,7 +123,7 @@ svg.strip{width:100%;height:20px;margin-top:8px}
 
 <div class="g"><div>
   <h2>Earlier work</h2>
-  <p>The idea is not new. Besides the gridworlds paper, which already suggested random inspections as one remedy, weighing a fine by the chance of being caught goes back to Becker’s economics of crime in 1968.<a class="cite" href="#r5">5</a> Recent work has taken the gridworlds to language models,<a class="cite" href="#r6">6</a> argued that training on scored behaviour cannot tell good conduct under observation from good conduct,<a class="cite" href="#r7">7</a> and modelled random audits of agents that can conceal what they did.<a class="cite" href="#r8">8</a> The closest result to this page is from October 2026. Hadida and colleagues found that reinforcement learning on ordinary rewards can widen the gap between how a language model behaves with and without monitoring.<a class="cite" href="#r9">9</a> What I have added is a worked example in which the quality of the hint can be turned up and down, and the robot that tests its inspector. I have not found that second part elsewhere, but I have only searched for it briefly.</p>
+  <p>The idea is not new. Besides the gridworlds paper, which already suggested random inspections as one remedy, weighing a fine by the chance of being caught goes back to Becker’s economics of crime in 1968.<a class="cite" href="#r5">5</a> Recent work has taken the gridworlds to language models,<a class="cite" href="#r6">6</a> argued that training on scored behaviour cannot tell good conduct under observation from good conduct,<a class="cite" href="#r7">7</a> and modelled random audits of agents that can conceal what they did.<a class="cite" href="#r8">8</a> The closest result to this page is from October 2026. Hadida and colleagues first gave a language model traits that could lead to scheming. Reinforcement learning on ordinary rewards then widened the gap between how it behaves with and without monitoring.<a class="cite" href="#r9">9</a> What I have added is a worked example in which the quality of the hint can be turned up and down, and the robot that tests its inspector. I have not found that second part elsewhere, but I have only searched for it briefly.</p>
 
   <h2>What this does not show</h2>
   <ul class="plain">
