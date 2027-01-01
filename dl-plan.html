@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deep learning plan</title>
+<meta name="description" content="A 15-week plan for deep learning, RL and LLMs, one short session at a time.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#eef1fb);--soft:light-dark(#4a5066,#a9b1cc);--pale:light-dark(#eef2ff,#151b31);--line:light-dark(#cdd5ee,#2b3455);--blue:#1240e0;--link:light-dark(#1240e0,#9db4ff);--hot:#ff7a5c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,42px)}h1:focus{outline:0}
+p{margin:0}a{color:var(--link)}
+button,.btn{font:600 17px/1.2 Inter,system-ui,sans-serif;min-height:48px;cursor:pointer;border-radius:6px}
+summary{cursor:pointer;min-height:52px;padding:14px 0;font-weight:600}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+pre{overflow-x:auto;background:var(--pale);margin:0 0 16px;padding:14px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;border-radius:6px}
+.col{width:min(100% - 32px,720px);margin-inline:auto}
+.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-block:14px}
+nav a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:6px;color:#fff;font-weight:600;text-decoration:none}
+nav a:hover{background:#ffffff26}nav a[aria-current]{background:#fff;color:#1240e0}
+main{padding-block:0 64px}
+#v-today{background:linear-gradient(var(--blue) 190px,transparent 190px);padding-top:18px}
+.say{color:#fff;font-size:18px;min-height:28px;margin-bottom:16px}.say a{color:#fff}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:clamp(20px,5vw,36px)}
+.card h1{margin:6px 0 4px}
+.steps{list-style:none;counter-reset:s;margin:26px 0;padding:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 24px 52px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-3px;width:34px;height:34px;border-radius:50%;background:var(--pale);color:var(--link);display:grid;place-items:center;font-weight:600}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:16px;top:37px;bottom:9px;width:2px;background:var(--pale)}
+.steps li:last-child{padding-bottom:0}
+.steps h2{font-size:19px;margin-bottom:6px;line-height:28px}
+.btn{display:inline-flex;align-items:center;padding:12px 20px;text-decoration:none;background:var(--blue);color:#fff}
+.more{margin-top:10px;font-size:16px;display:grid;gap:2px;justify-items:start}.more a{padding:6px 0}
+#mark{width:100%;min-height:58px;font-size:19px;background:var(--ink);color:var(--bg);border:0}
+.help{margin-top:18px}.help details{border-top:1px solid var(--line)}.help details p{padding-bottom:14px}
+.plain{background:none;color:var(--ink);border:2px solid var(--line);padding:10px 18px}
+#fin{text-align:center;padding-block:clamp(36px,8vw,60px)}#fin p{margin:12px auto 0;max-width:44ch}
+#fin svg{width:92px;height:92px;margin-bottom:14px}
+#fin .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.prog{margin-top:26px}.bar{height:12px;border-radius:6px;background:var(--pale);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--blue);width:0}
+.prog .soft{font-size:15px}
+</style>
+<header><nav class="col" aria-label="Pages"><a href="#today" aria-current="page">Today</a><a href="#weeks">All weeks</a><a href="#library">Library</a></nav></header>
+
+<main>
+<section id="v-today"><div class="col">
+  <p class="say" id="say">Do this one thing. Then you're done for today.</p>
+  <div class="card" id="card">
+    <p class="soft" id="where">Week 1: PyTorch basics</p>
+    <h1 id="name" tabindex="-1">Play with tensors</h1>
+    <p class="soft" id="time">About 45 minutes</p>
+    <ol class="steps">
+      <li><h2>Open this</h2><div id="links"></div></li>
+      <li><h2>Do this</h2><p id="todo">Open a Colab notebook next to this page and run the tutorial cell by cell. Change the shapes and see what breaks.</p></li>
+      <li><h2>Stop when</h2><p id="when">You can guess the shape of a matrix product before you run it.</p></li>
+    </ol>
+    <button id="mark">I've done it</button>
+    <div class="help">
+      <details><summary>I only have 15 minutes</summary><p><span id="tiny">Run the first five cells.</span> That counts, so press the button after.</p></details>
+      <details><summary>I'm stuck</summary><p id="hint"></p><p>For code errors, print the shapes first, then try again with one tiny batch. Still stuck after 30 minutes? Ask for a hint, not the answer.</p><button class="plain" id="copy">Copy a question for Claude</button><p class="soft" id="copied" role="status"></p></details>
+      <details id="codebox"><summary>Give me some code to start from</summary><p class="soft">Type your own code wherever you see three dots.</p><pre id="code"></pre></details>
+    </div>
+  </div>
+  <div class="card" id="fin" hidden>
+    <svg viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="46" fill="#1240e0"/><path d="M27 47l13 13 26-28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1 id="finh" tabindex="-1">Done for today</h1><p id="finp"></p>
+    <div class="acts"><button class="btn" id="again" style="border:0">Do the next one now</button><button class="plain" id="undo">Undo</button></div>
+  </div>
+  <div class="prog"><b id="count">0 of 75 sessions done</b><div class="bar"><i id="fill"></i></div><p class="soft" id="sync"></p></div>
+</div></section>
+
+<style>
+.page{padding-top:clamp(28px,6vw,48px)}.page>.col>p.soft{margin:8px 0 24px}
+.fold{border-top:1px solid var(--line)}.fold:last-of-type{border-bottom:1px solid var(--line)}
+.fold>summary{font-size:18px;padding:16px 0}
+.fold>summary small{display:block;color:var(--soft);font-weight:400;font-size:15px;margin-left:19px}
+.in{padding:0 0 22px 19px}.in ul{list-style:none;margin:0;padding:0}
+.s{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center}
+.tick{width:28px;height:28px;min-height:28px;padding:0;border:2px solid var(--soft);background:none;color:#fff;position:relative;font-size:16px}
+.tick::after{content:"";position:absolute;inset:-10px}.tick.did{background:var(--blue);border-color:var(--blue)}
+.open{background:none;border:0;color:var(--link);font-weight:500;text-align:start;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
+.did~.open{color:var(--soft);text-decoration:none}.s small{color:var(--soft);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:none;border:2px solid var(--line);color:var(--ink);padding:8px 14px;font-weight:500;font-size:16px}
+.chips .did{background:var(--blue);border-color:var(--blue);color:#fff}
+.rows li{padding:12px 0;border-top:1px solid var(--line)}.rows li:first-child{border:0;padding-top:0}.rows small{color:var(--soft);font-size:15px}
+.in p+p,.in ul+p,.in p+ul{margin-top:14px}
+</style>
+<section id="v-weeks" class="page" hidden><div class="col">
+  <h1 tabindex="-1">All 15 weeks</h1>
+  <p class="soft">Tap a session to open it. Tick it when it's done. If you miss days, just carry on from where you stopped.</p>
+  <div id="list"></div>
+  <details class="fold"><summary>Spare time<small>19 April to 2 May</small></summary><div class="in"><p>Finish anything you missed. Weeks 7, 8 and 10 matter most. If you're done, pick something from "After the plan" in the Library.</p></div></details>
+  <details class="fold"><summary>Find a topic<small>Go straight to GRU, GAN, PPO and more</small></summary><div class="in chips" id="chips"></div></details>
+</div></section>
+
+<section id="v-library" class="page" hidden><div class="col">
+  <h1 tabindex="-1">Library</h1>
+  <p class="soft">You don't need this page to follow the plan. Every link you need is already on the Today page.</p>
+  <details class="fold"><summary>Papers<small>16 papers, and which part of each to read</small></summary><div class="in"><ul class="rows" id="plist"></ul></div></details>
+  <details class="fold"><summary>Practice problems<small>23 from Deep-ML, by week</small></summary><div class="in"><p>Deep-ML checks your code for you. Make a free account first.</p><ul class="rows" id="dlist"></ul><p>For more, <a href="https://www.deep-ml.com/deep-path">Deep-Path</a> puts every problem on the site in order.</p></div></details>
+  <details class="fold"><summary>Jargon<small>What the words mean, in plain English</small></summary><div class="in"><ul class="rows" id="glist"></ul></div></details>
+  <details class="fold"><summary>Look up a paper<small>A map of about 150,000 LLM papers</small></summary><div class="in"><p>Open <a href="https://ravishukla1112.github.io/llm-universe/">LLM Universe</a>, type a search, then press "Also search paper titles". It only covers LLMs. Good searches to try:</p><ul class="rows" id="ulist"></ul></div></details>
+  <details class="fold"><summary>After the plan<small>Where to go next</small></summary><div class="in"><ul class="rows">
+    <li><b>Deep learning:</b> <a href="https://d2l.ai/chapter_attention-mechanisms-and-transformers/vision-transformer.html">vision transformers</a>, <a href="https://distill.pub/2021/gnn-intro/">graph neural networks</a>, <a href="https://d2l.ai/chapter_natural-language-processing-pretraining/bert.html">BERT</a></li>
+    <li><b>RL:</b> <a href="https://learn.arena.education/chapter2_rl/03_ppo/">PPO in full</a>, <a href="https://learn.arena.education/chapter2_rl/04_rlhf/">RLHF</a>, <a href="https://learn.arena.education/chapter2_rl/05_mcts_alphazero/">AlphaZero</a></li>
+    <li><b>LLMs:</b> <a href="https://cs336.stanford.edu">Stanford CS336</a> goes much deeper. <a href="https://papermap.vercel.app/#roadmap">PaperMap</a> is lighter and visual.</li></ul></div></details>
+</div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const AX='https://arxiv.org/abs/';
+// session: id, title, minutes, what to do, links, done when, 15-minute version, hint, starter code. Ids are saved with the ticks, so never reuse or rename one.
+const W=[
+{n:"PyTorch basics", s:"PyTorch", g:"Train a small network without looking at notes.", d:[
+  ["w1d1", "Play with tensors", 45, "Open a Colab notebook next to this page and run the tutorial cell by cell. Change the shapes and see what breaks.", [["Tensors tutorial","https://docs.pytorch.org/tutorials/beginner/basics/tensorqs_tutorial.html"],["Open Colab","https://colab.research.google.com/"]], "You can guess the shape of a matrix product before you run it.", "Run the first five cells.", "It is NumPy with two extras: a tensor can live on a GPU, and it can remember how it was made so gradients work."],
+  ["w1d2", "Let PyTorch do the derivatives", 45, "Do the autograd tutorial. Then work out the derivative of sin(x²) by hand and compare it with .grad.", [["Autograd tutorial","https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html"]], "Your hand answer and .grad match at three different x values.", "Just do the sin(x²) check.", "Create x with requires_grad=True, call .backward() on the result, then read x.grad."],
+  ["w1d3", "Build a model class", 45, "Do the tutorial, then write your own three-layer network for 28 by 28 images.", [["Build model tutorial","https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html"]], "A batch of shape (4, 784) goes in and (4, 10) comes out.", "Read the page and copy the class by hand.", "Layers go in __init__, and the order you use them in goes in forward."],
+  ["w1d4", "Train it", 60, "Do the training loop tutorial on FashionMNIST. Then change SGD to Adam and compare.", [["Training loop tutorial","https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html"]], "The loss falls each epoch, and you can say what each line of the loop does.", "Run it for one epoch.", "The loop is always: predict, loss, zero_grad, backward, step."],
+  ["w1d5", "Do it again from a blank page", 60, "Close every tab. Write the data loading, model and training loop yourself. Only look when truly stuck, then close it again.", [["Open Colab","https://colab.research.google.com/"],["Answer key (after you try)","https://docs.pytorch.org/tutorials/beginner/basics/quickstart_tutorial.html"]], "It trains, and you typed every line.", "Write only the training loop.", "Write the five steps as comments first, then fill in each one."]]},
+{n:"What training really does", s:"Training", g:"Understand backprop and optimisers from the inside.", d:[
+  ["w2d1", "Micrograd, part 1", 60, "Watch from the start to 0:50 and type along. Pause often.", [["Watch from 0:00","https://www.youtube.com/watch?v=VMj-3S1tku0"]], "You have a Value class that can add and multiply.", "Watch 15 minutes without typing.", "You already know the chain rule. The new part is storing it as a graph."],
+  ["w2d2", "Micrograd, part 2", 60, "Continue from 0:50 to 1:40 and keep typing along.", [["Watch from 0:50","https://www.youtube.com/watch?v=VMj-3S1tku0&t=3000s"]], "backward() gives the right gradients for a small expression.", "Watch 15 minutes without typing.", "Gradients add up when a value is used twice. That is why it says += and not =."],
+  ["w2d3", "Micrograd, part 3", 60, "Finish the video, from 1:40 to the end.", [["Watch from 1:40","https://www.youtube.com/watch?v=VMj-3S1tku0&t=6000s"]], "Your own tiny library trains a tiny network.", "Watch 15 minutes without typing.", "This is where zero_grad comes from: old gradients stay until you clear them."],
+  ["w2d4", "Write Adam, then test it on Deep-ML", 60, "Make a free Deep-ML account. Write Adam with the starter code, then solve problem 49, which checks it for you.", [["Deep-ML 49: Adam","https://www.deep-ml.com/problems/49"],["Adam paper, Algorithm 1","https://arxiv.org/abs/1412.6980"],["Deep-ML 26: autograd (if you have time)","https://www.deep-ml.com/problems/26"]], "Deep-ML accepts your answer, and your loss curve matches torch.optim.Adam.", "Read Algorithm 1 and explain each line to yourself.", "m is a running mean of the gradient, and v is a running mean of its square. Both start at zero, so early values are too small. That is what the bias correction fixes.",
+`class MyAdam:
+    def __init__(self, params, lr=1e-3, b1=0.9, b2=0.999, eps=1e-8):
+        self.params = list(params)
+        self.lr, self.b1, self.b2, self.eps = lr, b1, b2, eps
+        self.m = [torch.zeros_like(p) for p in self.params]
+        self.v = [torch.zeros_like(p) for p in self.params]
+        self.t = 0
+
+    def zero_grad(self):
+        for p in self.params:
+            p.grad = None
+
+    @torch.no_grad()
+    def step(self):
+        self.t += 1
+        for p, m, v in zip(self.params, self.m, self.v):
+            g = p.grad
+            # 1. update m and v in place: m.mul_(...).add_(...)
+            # 2. correct both for bias, using self.t
+            # 3. move p by lr * m_hat / (sqrt(v_hat) + eps)
+            ...`],
+  ["w2d5", "Break your training on purpose", 45, "Take last week's code. Try removing zero_grad, then a learning rate of 10, then labels in random order. Save each loss curve.", [["A recipe for training neural networks","https://karpathy.github.io/2019/04/25/recipe/"]], "You can name each bug from its loss curve alone.", "Try one of the three.", "Change one thing at a time and keep a plot of the healthy run to compare with."]]},
+{n:"CNNs and ResNet", s:"CNN, ResNet", g:"Learn how networks see, and why shortcuts made deep networks possible.", d:[
+  ["cnn1", "What a convolution does", 45, "Read the page, then write a 2D convolution with plain loops. Try an edge-finding filter on any picture.", [["Convolutions explained","https://d2l.ai/chapter_convolutional-neural-networks/conv-layer.html"],["Open Colab","https://colab.research.google.com/"]], "Your loop gives the same output as torch.nn.functional.conv2d.", "Read up to the edge detection example.", "PyTorch does not flip the filter, so what it calls convolution is really cross-correlation."],
+  ["cnn2", "Train a CNN on photos", 60, "Work through the CIFAR-10 tutorial. Then double the number of channels and see what changes.", [["PyTorch image classifier","https://docs.pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html"]], "It beats random guessing by a lot, and you know the shape after every layer.", "Run it for one epoch.", "Print x.shape after each layer once. The number going into the first linear layer comes from there."],
+  ["cnn3", "Why very deep networks failed", 45, "Read about ResNet. Look at Figure 1 in the paper: the deeper plain network is worse even on its training data.", [["ResNet explained","https://d2l.ai/chapter_convolutional-modern/resnet.html"],["ResNet paper","https://arxiv.org/abs/1512.03385"]], "You can explain in two sentences what the shortcut fixes.", "Look at Figures 1 and 2 in the paper.", "With a shortcut, a block that learns nothing just passes its input on. So extra layers can't easily hurt."],
+  ["cnn4", "Deep-ML day: CNN parts", 60, "Solve these three in order. They get you ready to build a ResNet tomorrow.", [["Deep-ML 41: 2D convolution","https://www.deep-ml.com/problems/41"],["Deep-ML 115: batch norm","https://www.deep-ml.com/problems/115"],["Deep-ML 113: residual block","https://www.deep-ml.com/problems/113"]], "Two of the three are accepted.", "Do problem 113. It is the shortest.", "For batch norm, take the mean and variance over the batch, height and width, and keep the channels separate."],
+  ["cnn5", "Build a small ResNet", 60, "Fill in the one missing line. Train 20 blocks on FashionMNIST with and without shortcuts, and plot both losses.", [["Open Colab","https://colab.research.google.com/"],["ResNet explained","https://d2l.ai/chapter_convolutional-modern/resnet.html"]], "The version with shortcuts trains clearly faster.", "Get the forward pass to run on one batch.", "The missing line is one addition. Use a GPU, and a few hundred steps are enough to see the gap.",
+`class Block(nn.Module):
+    def __init__(self, c, shortcut=True):
+        super().__init__()
+        self.shortcut = shortcut
+        self.f = nn.Sequential(
+            nn.Conv2d(c, c, 3, padding=1, bias=False), nn.BatchNorm2d(c), nn.ReLU(),
+            nn.Conv2d(c, c, 3, padding=1, bias=False), nn.BatchNorm2d(c))
+
+    def forward(self, x):
+        out = self.f(x)
+        if self.shortcut:
+            out = ...          # one line
+        return torch.relu(out)
+
+def make(depth, shortcut):
+    return nn.Sequential(
+        nn.Conv2d(1, 16, 3, stride=2, padding=1), nn.ReLU(),
+        *[Block(16, shortcut) for _ in range(depth)],
+        nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(16, 10))`]]},
+{n:"RNN, LSTM and GRU", s:"RNN, GRU", g:"See how networks remembered things before attention, and where they fail.", d:[
+  ["rnn1", "How an RNN reads a sentence", 45, "Read the page. Draw the network unrolled over four words, and label every arrow with its shape.", [["RNNs explained","https://d2l.ai/chapter_recurrent-neural-networks/rnn.html"]], "Your drawing shows the same weights used at every step.", "Draw it for two words.", "It is one small network used again and again. The hidden state is its memory."],
+  ["rnn2", "Write an RNN from scratch", 60, "Build a character-level RNN and train it on any text you like.", [["RNN from scratch","https://d2l.ai/chapter_recurrent-neural-networks/rnn-scratch.html"],["Open Colab","https://colab.research.google.com/"]], "The loss falls, and it prints something that looks a little like words.", "Write the single-step function.", "Clip the gradients. Without that, the loss can suddenly explode."],
+  ["rnn3", "Write a GRU cell", 60, "Read about the GRU, then fill in the four gaps. Skim the LSTM page to see what the GRU simplified.", [["GRU explained","https://d2l.ai/chapter_recurrent-modern/gru.html"],["LSTM explained","https://d2l.ai/chapter_recurrent-modern/lstm.html"]], "It trains in place of your RNN. If you force z to 1, the state never changes.", "Fill in only the two gates.", "Both gates are sigmoids. The candidate is tanh(xn + r * hn). The result is z times the old state plus (1 − z) times the candidate.",
+`class GRUCell(nn.Module):
+    def __init__(self, d, h):
+        super().__init__()
+        self.xh = nn.Linear(d, 3 * h)    # input to: update, reset, candidate
+        self.hh = nn.Linear(h, 3 * h)    # old state to the same three
+
+    def forward(self, x, h):             # x: (B, d), h: (B, h)
+        xz, xr, xn = self.xh(x).chunk(3, -1)
+        hz, hr, hn = self.hh(h).chunk(3, -1)
+        z = ...        # update gate, between 0 and 1
+        r = ...        # reset gate, between 0 and 1
+        n = ...        # candidate state, where r scales hn
+        return ...     # mix the old state and the candidate with z`],
+  ["rnn4", "Deep-ML day: RNN and LSTM", 60, "Solve the first two. The third is hard, so treat it as a bonus.", [["Deep-ML 54: simple RNN","https://www.deep-ml.com/problems/54"],["Deep-ML 59: LSTM","https://www.deep-ml.com/problems/59"],["Deep-ML 62: backprop through time (bonus)","https://www.deep-ml.com/problems/62"]], "Problems 54 and 59 are accepted.", "Do problem 54.", "Write the shapes of h and x first. Most mistakes here are a missing transpose."],
+  ["rnn5", "Test their memory", 60, "Show the network one of four symbols, then many blank steps, then ask which symbol it was. Compare RNN, LSTM and GRU as the gap grows.", [["Open Colab","https://colab.research.google.com/"]], "You have one plot that shows where each one starts to forget.", "Test the plain RNN at one gap length.", "Use nn.RNN, nn.LSTM and nn.GRU with the same size. Try gaps of 5, 20 and 60. Guessing gives 25 percent. Don't be surprised if the LSTM needs more training steps than the GRU."]]},
+{n:"Autoencoders and VAEs", s:"VAE", g:"Learn to squeeze data into a few numbers and then generate new data from them.", d:[
+  ["ae1", "Build an autoencoder", 60, "Squeeze each MNIST digit into 16 numbers and rebuild it. Two small networks are enough.", [["ARENA: autoencoders and VAEs","https://learn.arena.education/chapter0_fundamentals/51_vaes/"],["Open Colab","https://colab.research.google.com/"]], "The rebuilt digits are blurry but readable.", "Write the encoder and check its output shape.", "The target is the input itself. Flatten the image and use linear layers first."],
+  ["ae2", "Look at the hidden space", 45, "Use only 2 hidden numbers and plot them, coloured by digit. Then decode a random point.", [["Open Colab","https://colab.research.google.com/"]], "You can say why a random point often decodes to rubbish.", "Make the scatter plot.", "Nothing forced the space between the clusters to mean anything. That is the problem a VAE fixes."],
+  ["ae3", "The VAE idea", 45, "Read section 2 of the paper with the ARENA page open. You know variational inference, so look for the ELBO.", [["VAE paper","https://arxiv.org/abs/1312.6114"],["ARENA: autoencoders and VAEs","https://learn.arena.education/chapter0_fundamentals/51_vaes/"]], "You can explain the reparameterisation trick in two sentences.", "Find the ELBO in the paper.", "You can't send a gradient through a random draw. So draw the noise separately and write z = mu + sigma * eps."],
+  ["ae4", "The VAE loss, with Deep-ML", 60, "Derive the KL term by hand and check yourself on Deep-ML. Then fill in the gap.", [["Deep-ML 56: KL between two normals","https://www.deep-ml.com/problems/56"],["Deep-ML 136: KL for many dimensions","https://www.deep-ml.com/problems/136"]], "The KL is exactly zero when mu = 0 and logvar = 0.", "Do problem 56.", "For each dimension, the KL to a standard normal is half of (mu² + sigma² − 1 − log sigma²).",
+`def vae_loss(x, x_hat, mu, logvar):
+    # x and x_hat: (B, 784), with values between 0 and 1
+    rec = F.binary_cross_entropy(x_hat, x, reduction="sum")
+    kl = ...           # one line, summed over everything
+    return (rec + kl) / len(x)`],
+  ["ae5", "Generate new digits", 60, "Turn your autoencoder into a VAE, train it, then decode random draws from a standard normal.", [["Open Colab","https://colab.research.google.com/"]], "Random draws now look like digits. Plot the 2D space again and compare it with your first one.", "Add the two output heads, mu and logvar.", "If every sample looks the same, the KL term is too strong. Multiply it by something small at first."]]},
+{n:"GANs and diffusion", s:"GAN", g:"Meet the two other big ways to generate things.", d:[
+  ["gan1", "The GAN game", 45, "Read the page. One network makes fakes and the other tries to spot them.", [["GANs explained","https://d2l.ai/chapter_generative-adversarial-networks/gan.html"],["GAN paper","https://arxiv.org/abs/1406.2661"]], "You can write both losses without looking.", "Read up to the two losses.", "For the generator, people use −log D(fake). It gives stronger gradients early on than log(1 − D(fake))."],
+  ["gan2", "Deep-ML day: a tiny GAN", 60, "Train a GAN to copy a simple bell curve. It is one problem, but a hard one.", [["Deep-ML 174: GAN on 1D data","https://www.deep-ml.com/problems/174"]], "It is accepted, or you can say exactly which step is wrong.", "Write only the discriminator step.", "Train the discriminator on real and fake data first. Then update the generator with the discriminator left unchanged."],
+  ["gan3", "A GAN for images", 60, "Follow the DCGAN tutorial, but use FashionMNIST so that it trains quickly.", [["PyTorch DCGAN tutorial","https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html"]], "You can recognise some clothes, and you have seen it fail at least once.", "Run the data loading and the generator once.", "Resize to 64 by 64 and set nc = 1. If all samples look alike, that is mode collapse."],
+  ["gan4", "How diffusion works", 45, "Read the first half of the walkthrough. Add noise to data step by step, then train a network to undo it.", [["The annotated diffusion model","https://huggingface.co/blog/annotated-diffusion"],["DDPM paper, section 2","https://arxiv.org/abs/2006.11239"]], "You can explain why the network only has to predict the noise.", "Look at Algorithms 1 and 2 in the paper.", "You can jump to any noise level in one step, because adding Gaussians gives a Gaussian."],
+  ["gan5", "Diffusion on toy data", 60, "Fill in the two gaps and turn random noise into a ring or two moons. No images needed.", [["DDPM paper, Algorithms 1 and 2","https://arxiv.org/abs/2006.11239"],["Open Colab","https://colab.research.google.com/"]], "Your samples trace the shape you trained on.", "Fill in xt and check it at t = 0.", "The first gap is sqrt(a) * x0 + sqrt(1 − a) * eps. The second is (x − beta[t] / sqrt(1 − abar[t]) * eps) / sqrt(1 − beta[t]).",
+`T = 200
+beta = torch.linspace(1e-4, 0.05, T)
+abar = torch.cumprod(1 - beta, 0)
+net = nn.Sequential(nn.Linear(3, 128), nn.SiLU(),
+                    nn.Linear(128, 128), nn.SiLU(), nn.Linear(128, 2))
+
+def loss_fn(x0):                     # x0: (B, 2)
+    t = torch.randint(0, T, (len(x0),))
+    eps = torch.randn_like(x0)
+    a = abar[t][:, None]
+    xt = ...                         # the noisy point at step t
+    pred = net(torch.cat([xt, t[:, None] / T], 1))
+    return ((pred - eps) ** 2).mean()
+
+@torch.no_grad()
+def sample(n):
+    x = torch.randn(n, 2)
+    for t in reversed(range(T)):
+        eps = net(torch.cat([x, torch.full((n, 1), t / T)], 1))
+        mean = ...                   # Algorithm 2
+        x = mean + beta[t].sqrt() * torch.randn_like(x) * (t > 0)
+    return x`]]},
+{n:"Attention", s:"Attention", g:"Understand the one idea that every LLM is built on.", d:[
+  ["w5d1", "See it in pictures", 45, "Read up to and including \"The Beast With Many Heads\". Follow one word through the matrices. The second link shows how attention began, as an add-on to RNNs.", [["The Illustrated Transformer","https://jalammar.github.io/illustrated-transformer/"],["Where attention came from","https://d2l.ai/chapter_attention-mechanisms-and-transformers/bahdanau-attention.html"],["See it visually (PaperMap)","https://papermap.vercel.app/paper/Attention_Is_All_You_Need.html"]], "You can say what query, key and value each do.", "Look at the pictures only.", "It is a weighted average of the other words, and the network learns the weights."],
+  ["w5d2", "Build GPT, part 1", 60, "Watch from the start to 0:42 and type along. You build a very simple text model first.", [["Watch from 0:00","https://www.youtube.com/watch?v=kCc8FmEb1nY"]], "Your bigram model prints nonsense that looks slightly like Shakespeare.", "Watch 15 minutes without typing.", "Shapes are (batch, time, channels). Write them next to each line."],
+  ["w5d3", "Build GPT, part 2", 60, "Watch from 0:42 to 1:19. This is the heart of it, so go slowly.", [["Watch from 0:42","https://www.youtube.com/watch?v=kCc8FmEb1nY&t=2520s"]], "You can explain why the triangular mask is there.", "Watch 15 minutes without typing.", "The mask stops a token from seeing the future, which it has to predict."],
+  ["w5d4", "Build GPT, part 3", 60, "Watch from 1:19 to the end. Stop typing when he moves on to nanoGPT.", [["Watch from 1:19","https://www.youtube.com/watch?v=kCc8FmEb1nY&t=4751s"]], "You have a working GPT in one file.", "Watch 15 minutes without typing.", "Residual connections and layer norm are there so that deep models train at all."],
+  ["w5d5", "Write one head from memory", 60, "Close the video. Fill in the starter code, compare it with PyTorch's own function, then solve the Deep-ML version.", [["Deep-ML 53: self-attention","https://www.deep-ml.com/problems/53"],["Deep-ML 107: masked self-attention","https://www.deep-ml.com/problems/107"],["Function to compare with","https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html"]], "The difference between the two is below 1e-5.", "Write only the three lines for w.", "Scores are q @ k.transpose(-2, -1) divided by the square root of h. Fill blocked places with minus infinity before the softmax.",
+`class Head(nn.Module):
+    def __init__(self, d, h, T):
+        super().__init__()
+        self.q = nn.Linear(d, h, bias=False)
+        self.k = nn.Linear(d, h, bias=False)
+        self.v = nn.Linear(d, h, bias=False)
+        self.register_buffer("mask", torch.tril(torch.ones(T, T)))
+
+    def forward(self, x):              # x: (B, T, d)
+        B, T, _ = x.shape
+        q, k, v = self.q(x), self.k(x), self.v(x)
+        w = ...    # scores, shape (B, T, T), scaled
+        w = ...    # block the future with self.mask[:T, :T]
+        w = ...    # softmax over the last dimension
+        return w @ v
+
+# compare with:
+# F.scaled_dot_product_attention(q, k, v, is_causal=True)`]]},
+{n:"Your own GPT", s:"GPT", g:"The most important week: a language model you wrote.", d:[
+  ["w6d1", "Rewrite it, first half", 60, "Start a new file. Write the data loading, one attention block and the model class without the video.", [["Open Colab","https://colab.research.google.com/"],["Answer key (after you try)","https://github.com/karpathy/ng-video-lecture"]], "A batch goes through the model and gives (batch, time, vocabulary).", "Write the attention block only.", "Build it in this order: embeddings, block, stack of blocks, final linear layer."],
+  ["w6d2", "Rewrite it, second half", 60, "Add the training loop and text generation. Run it on a free GPU.", [["Kaggle notebooks","https://www.kaggle.com/code"],["Answer key (after you try)","https://github.com/karpathy/ng-video-lecture"]], "It trains, and the text starts to look like words.", "Get one training step to run.", "First make it memorise a single batch. Only then train for real."],
+  ["w6d3", "Break it on purpose", 60, "Train three short versions: no position embeddings, no residuals, and one single head. Plot all the loss curves together.", [["Open Colab","https://colab.research.google.com/"]], "You can explain which change hurt most and why.", "Try one change.", "Keep the same number of steps and the same seed for each run."],
+  ["w6d4", "Read the famous paper", 60, "Read section 3 of Attention Is All You Need. You have built nearly all of it. Then solve the multi-head problem.", [["Attention Is All You Need","https://arxiv.org/abs/1706.03762"],["Deep-ML 94: multi-head attention","https://www.deep-ml.com/problems/94"],["Deep-ML 85: positional encoding (if you have time)","https://www.deep-ml.com/problems/85"]], "You can point to each part of Figure 1 in your own code.", "Study Figure 1 only.", "Your GPT is only the right half of Figure 1, without the middle attention block."],
+  ["w6d5", "Teach it to tell stories", 60, "Train on a small slice of TinyStories. Save some samples and push everything to GitHub.", [["TinyStories dataset","https://huggingface.co/datasets/roneneldan/TinyStories"]], "It writes short sentences that mostly make sense.", "Download the data and look at ten stories.", "Take the first 20,000 or so stories. Characters as tokens are still fine."]]},
+{n:"What modern LLMs changed", s:"LLM parts", g:"Upgrade your 2017 model to how current ones are built.", d:[
+  ["w7d1", "Swap the norm and the MLP", 60, "Replace LayerNorm with RMSNorm and the MLP with SwiGLU. Each is a few lines.", [["RMSNorm paper","https://arxiv.org/abs/1910.07467"],["GLU variants paper","https://arxiv.org/abs/2002.05202"]], "The model still trains, and you have compared the losses.", "Do RMSNorm only.", "RMSNorm divides by the root mean square and multiplies by a learned scale. SwiGLU is W3(silu(W1 x) * W2 x)."],
+  ["w7d2", "Rotary positions (RoPE)", 60, "Read the post, then replace your position embeddings with rotations of q and k.", [["Rotary embeddings explained","https://blog.eleuther.ai/rotary-embeddings/"],["See it visually (PaperMap)","https://papermap.vercel.app/paper/RoFormer_Enhanced_Transformer_with_Rotary_Position_Embedding.html"]], "It trains without any position embedding table.", "Read up to the formula.", "Think of pairs of numbers as complex numbers. Position m multiplies each pair by a phase, so the dot product depends only on the distance."],
+  ["w7d3", "KV cache, the idea", 45, "Read the article. It explains why generating text wastes so much work, and how to stop that.", [["KV cache from scratch","https://magazine.sebastianraschka.com/p/coding-the-kv-cache-in-llms"]], "You can explain what is stored and why q is not.", "Read the first half.", "Old keys and values never change, so keep them. Only the newest token needs a new query."],
+  ["w7d4", "KV cache, in your model", 60, "Add a cache to your own attention class.", [["The same article","https://magazine.sebastianraschka.com/p/coding-the-kv-cache-in-llms"]], "With sampling turned off, the text is identical with and without the cache, and faster with it.", "Store k and v, and print their shapes.", "With RoPE, the new token needs its real position and not position zero."],
+  ["w7d5", "Grouped-query attention", 45, "Let several query heads share one key and value head. If you are behind, use today to catch up.", [["GQA paper, section 2","https://arxiv.org/abs/2305.13245"],["See it visually (PaperMap)","https://papermap.vercel.app/paper/GQA_Training_Generalized_Multi_Query_Transformer_Models_from_Multi_Head_Checkpoints.html"]], "The model trains with 8 query heads and 2 key-value heads.", "Look at Figure 2 in the paper.", "Make fewer k and v heads, then use repeat_interleave so the shapes match q."]]},
+{n:"Mixture of experts", s:"MoE", g:"Build the layer behind models like Mixtral.", d:[
+  ["w8d1", "See it in pictures", 45, "Read the visual guide. Look for the two parts: the experts and the router.", [["A visual guide to MoE","https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-mixture-of-experts"],["See it visually (PaperMap)","https://papermap.vercel.app/paper/Mixtral_of_Experts.html"]], "You can explain the router in two sentences.", "Look at the pictures only.", "It is a mixture model. The mixing weights depend on the input, and only the top few components run."],
+  ["w8d2", "Write the layer", 60, "Fill in the two gaps in the starter code.", [["makeMoE walkthrough","https://huggingface.co/blog/AviSoori1x/makemoe-from-scratch"]], "The output has the same shape as the input. With one expert and k = 1, it equals that expert alone.", "Fill in the first gap.", "The first gap is a softmax of top. For the second, the weight of expert i is (w * hit).sum(-1)[tok], with one extra dimension added at the end.",
+`class MoE(nn.Module):
+    def __init__(self, d, n_experts=4, k=2):
+        super().__init__()
+        self.k = k
+        self.gate = nn.Linear(d, n_experts, bias=False)
+        self.experts = nn.ModuleList(
+            nn.Sequential(nn.Linear(d, 4*d), nn.GELU(), nn.Linear(4*d, d))
+            for _ in range(n_experts))
+
+    def forward(self, x):                   # (B, T, d)
+        logits = self.gate(x)               # (B, T, n_experts)
+        top, idx = logits.topk(self.k, dim=-1)
+        w = ...                             # weights over the chosen k
+        out = torch.zeros_like(x)
+        for i, expert in enumerate(self.experts):
+            hit = idx == i                  # (B, T, k)
+            tok = hit.any(-1)               # tokens that chose expert i
+            if tok.any():
+                out[tok] += ...             # weight * expert(x[tok])
+        return out`],
+  ["moe3", "Deep-ML day: MoE", 60, "Solve these three in order. The last one is the full layer you wrote yesterday, in NumPy.", [["Deep-ML 123: cost of MoE","https://www.deep-ml.com/problems/123"],["Deep-ML 124: noisy top-k gate","https://www.deep-ml.com/problems/124"],["Deep-ML 125: sparse MoE layer","https://www.deep-ml.com/problems/125"]], "Problems 123 and 124 are accepted.", "Do problem 123. It is arithmetic.", "In the noisy gate, set every score outside the top k to minus infinity before the softmax."],
+  ["w8d3", "Put it in your GPT", 60, "Replace the MLP in each block with your MoE layer and train.", [["Open Colab","https://colab.research.google.com/"]], "It trains, and the loss is close to your normal model.", "Replace it in one block only.", "Start with 4 experts and k = 2."],
+  ["w8d4", "See which experts get used", 60, "Count how often each expert is chosen and plot it. Then add a loss that encourages even use.", [["Switch Transformer, section 2","https://arxiv.org/abs/2101.03961"],["See it visually (PaperMap)","https://papermap.vercel.app/paper/Switch_Transformers_Scaling_to_Trillion_Parameter_Models.html"]], "You have a before and after bar chart.", "Make the \"before\" chart.", "For each expert, multiply the share of tokens it gets by its average gate probability. Sum these, times the number of experts."]]},
+{n:"RL: values and DQN", s:"RL: DQN", g:"Learn to act by learning what each choice is worth.", d:[
+  ["w9d1", "The vocabulary", 45, "Read Part 1. Most of it is notation for things you can already picture.", [["Spinning Up, Part 1","https://spinningup.openai.com/en/latest/spinningup/rl_intro.html"]], "You can define policy, return and value function.", "Read up to the section on policies.", "A policy is a conditional distribution: actions given states."],
+  ["rl2", "Deep-ML day: the Bellman equation", 60, "Solve two small gridworld problems. Everything else in value-based RL grows out of these.", [["Deep-ML 157: Bellman and value iteration","https://www.deep-ml.com/problems/157"],["Deep-ML 142: gridworld policy evaluation","https://www.deep-ml.com/problems/142"]], "Both are accepted.", "Do problem 157.", "The value of a state is the reward now plus the discounted value of where you land. Repeat until the numbers stop changing."],
+  ["rl3", "Q-learning", 60, "Solve the Q-learning problem, then use the same code on FrozenLake.", [["Deep-ML 133: Q-learning","https://www.deep-ml.com/problems/133"],["FrozenLake docs","https://gymnasium.farama.org/environments/toy_text/frozen_lake/"]], "Your agent reaches the goal much more often than random moves do.", "Do the Deep-ML problem only.", "Start with is_slippery=False. Break ties at random, or it will walk into the same wall forever."],
+  ["rl4", "DQN: Q-learning with a network", 60, "Work through the tutorial. Find the two tricks: the replay memory and the target network.", [["PyTorch DQN tutorial","https://docs.pytorch.org/tutorials/intermediate/reinforcement_q_learning.html"],["DQN paper","https://arxiv.org/abs/1312.5602"]], "You can say what would go wrong without each trick.", "Read the replay memory part.", "Without the target network, the network chases a target that moves every time it learns."],
+  ["rl5", "Break DQN on purpose", 60, "Turn off the replay memory, then the target network. Plot the scores next to the normal run.", [["Open Colab","https://colab.research.google.com/"],["ARENA: DQN","https://learn.arena.education/chapter2_rl/21_dqn/"]], "You have three curves, and a guess for why they differ.", "Turn off one of them.", "Scores vary a lot from run to run, so use at least three seeds before you believe a difference."]]},
+{n:"RL: policy gradients and PPO", s:"RL: PPO", g:"Train the policy directly. This is the family used on chat models.", d:[
+  ["w9d2", "Derive the policy gradient", 45, "Read Part 3 with pen and paper. Do the log-derivative step yourself.", [["Spinning Up, Part 3","https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html"]], "You can derive it on one page without looking.", "Do only the log-derivative trick.", "The gradient of p is p times the gradient of log p. That turns it into an average you can sample."],
+  ["w9d3", "Balance a pole", 60, "Fill in one line of the starter code and train CartPole.", [["CartPole docs","https://gymnasium.farama.org/environments/classic_control/cart_pole/"],["Open Colab","https://colab.research.google.com/"]], "The average score over 50 games goes above 200.", "Run random actions and watch the score.", "The loss is minus the sum of the log probabilities, times the total reward. Plot a running average, since it is very noisy. It can take several hundred games, and one seed may do much better than another.",
+`import gymnasium as gym, torch, torch.nn as nn
+env = gym.make("CartPole-v1")
+policy = nn.Sequential(nn.Linear(4, 64), nn.Tanh(), nn.Linear(64, 2))
+opt = torch.optim.Adam(policy.parameters(), lr=1e-3)
+
+for ep in range(1000):
+    obs, _ = env.reset()
+    logps, rewards, done = [], [], False
+    while not done:
+        s = torch.as_tensor(obs, dtype=torch.float32)
+        dist = torch.distributions.Categorical(logits=policy(s))
+        a = dist.sample()
+        logps.append(dist.log_prob(a))
+        obs, r, term, trunc, _ = env.step(a.item())
+        rewards.append(r)
+        done = term or trunc
+    loss = ...          # one line: REINFORCE
+    opt.zero_grad()
+    loss.backward()
+    opt.step()`],
+  ["w9d4", "Make it less noisy", 60, "Only count rewards that come after each action, then subtract their mean and divide by their spread. Raise the learning rate to 1e-2 and compare with yesterday.", [["Spinning Up, Part 3","https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html"]], "It gets above 200 in far fewer games than yesterday, on three seeds.", "Add reward-to-go only.", "An action cannot change the past, so earlier rewards only add noise."],
+  ["rl9", "Deep-ML day: REINFORCE", 60, "Write the policy gradient by hand in NumPy, with no autograd to help you.", [["Deep-ML 122: REINFORCE","https://www.deep-ml.com/problems/122"]], "It is accepted, or you can derive the gradient on paper.", "Work out the gradient of log softmax.", "For a softmax policy, the gradient of the log probability is the one-hot action minus the probabilities."],
+  ["w9d5", "The idea behind PPO", 45, "Read the PPO page and write the clipped loss as a function. No need to train it.", [["Spinning Up, PPO","https://spinningup.openai.com/en/latest/algorithms/ppo.html"],["PPO paper, section 3","https://arxiv.org/abs/1707.06347"],["See it visually (PaperMap)","https://papermap.vercel.app/paper/PPO_Proximal_Policy_Optimization_Algorithms.html"]], "You can explain what the clip stops from happening.", "Read \"Quick Facts\" and \"Key Equations\".", "It stops one batch of data from pushing the policy too far."]]},
+{n:"RL for LLMs: LoRA, DPO, GRPO", s:"RLHF, DPO", g:"Change how a real open model behaves.", d:[
+  ["w10d1", "Write LoRA", 45, "Fill in one line, then wrap a linear layer with it.", [["LoRA paper, section 4","https://arxiv.org/abs/2106.09685"],["See it visually (PaperMap)","https://papermap.vercel.app/paper/LoRA_Low_Rank_Adaptation.html"]], "Before training, the wrapped layer gives exactly the same output as the original.", "Read section 4.1.", "B starts at zero, so the update starts at zero. Mind the transposes.",
+`class LoRALinear(nn.Module):
+    def __init__(self, base, r=8, alpha=16):
+        super().__init__()
+        self.base = base.requires_grad_(False)
+        self.A = nn.Parameter(torch.randn(r, base.in_features) * 0.01)
+        self.B = nn.Parameter(torch.zeros(base.out_features, r))
+        self.scale = alpha / r
+
+    def forward(self, x):
+        return ...      # base output plus the scaled low-rank update`],
+  ["w10d2", "Fine-tune a small model", 60, "Open the notebook from the top of the page and run it on a small model. Use the library this time.", [["Hugging Face: LoRA","https://huggingface.co/learn/llm-course/en/chapter11/4"]], "The model answers differently from before.", "Run the base model on three prompts.", "If memory runs out, use a smaller batch or a shorter maximum length first."],
+  ["w10d3", "Write the DPO loss", 60, "Read sections 3 and 4, then fill in the one-line loss.", [["DPO paper","https://arxiv.org/abs/2305.18290"],["See it visually (PaperMap)","https://papermap.vercel.app/paper/DPO.html"]], "When the model and the reference are the same, your loss is 0.693.", "Check the 0.693 on paper.", "It is logistic regression on which answer people preferred. Use F.logsigmoid.",
+`def dpo_loss(pi_good, pi_bad, ref_good, ref_bad, beta=0.1):
+    # each input is the summed log-prob of an answer, shape (batch,)
+    good = pi_good - ref_good
+    bad = pi_bad - ref_bad
+    return ...          # one line, averaged over the batch`],
+  ["w10d4", "Run DPO for real", 60, "Use the quick start, but with only a few hundred examples so that it fits on a free GPU. Then compare answers to five prompts before and after.", [["TRL: DPO trainer","https://huggingface.co/docs/trl/dpo_trainer"]], "It finishes, and the gap between good and bad answers grows.", "Load the dataset and read five pairs.", "Ask for split=\"train[:500]\" when you load the dataset."],
+  ["grpo", "GRPO and the whole picture", 60, "Read how RLHF fits together, then write the GRPO objective. GRPO is the method from the DeepSeekMath paper.", [["RLHF in pictures","https://huggingface.co/blog/rlhf"],["Deep-ML 101: GRPO objective","https://www.deep-ml.com/problems/101"],["Hugging Face: GRPO exercise","https://huggingface.co/learn/llm-course/en/chapter12/5"],["See it visually (PaperMap)","https://papermap.vercel.app/paper/DeepSeekMath_Pushing_the_Limits_of_Mathematical_Reasoning.html"]], "You can explain PPO, DPO and GRPO in one sentence each.", "Read the RLHF post.", "GRPO samples several answers to the same question and scores each one against the group average. So it needs no value network."]]},
+{n:"Looking inside a model", s:"Inside LLMs", g:"Find a real mechanism in a real network. Useful for AI safety.", d:[
+  ["w11d1", "Open up a model", 60, "Open the Colab exercises from the top of the page and do section 1.", [["ARENA 1.2: start here","https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/"]], "You can plot the attention pattern of any head.", "Load the model and make one plot.", "A cache holds every value inside the model. Most of the work is finding the right name."],
+  ["w11d2", "Find an induction head", 60, "Do section 2. You will look for heads that copy from earlier in the text.", [["ARENA 1.2, section 2","https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/#2-finding-induction-heads"],["See it visually (PaperMap)","https://papermap.vercel.app/paper/Induction_Heads.html"]], "You can name a head and show why you think so.", "Read the explanation of induction.", "Feed it random tokens repeated twice. Induction heads show a clear off-centre diagonal."],
+  ["w11d3", "Change what it is thinking", 60, "Do as much of section 3 as you can. You will edit values inside the model while it runs.", [["ARENA 1.2, section 3","https://learn.arena.education/chapter1_transformer_interp/02_intro_mech_interp/#3-transformerlens-hooks"]], "Switching off one head changes the output in a way you predicted.", "Do the first hook exercise.", "A hook is a function that receives a tensor and may return a changed one."],
+  ["w11d4", "How models store too many ideas", 45, "Read the introduction and the first demonstration in Toy Models of Superposition.", [["Toy Models of Superposition","https://transformer-circuits.pub/2022/toy_model/index.html"]], "You can explain superposition in two sentences.", "Look at the figures.", "In high dimensions you can fit many directions that are nearly at right angles."],
+  ["w11d5", "Look inside your own GPT", 60, "Run the repeated-token test on the model you built.", [["Open Colab","https://colab.research.google.com/"]], "You have found an induction head, or shown there isn't one.", "Plot one head.", "You need at least two layers. A very small model may not have one, and that is a fair answer."]]},
+{n:"Your own question", s:"Project", g:"One small, honest result with your name on it.", d:[
+  ["w12d1", "Pick one question", 45, "Choose one: do MoE experts split by topic or by grammar? When in training do induction heads appear? How deep can a network get before it needs shortcuts? Then search LLM Universe to see whether someone has already answered it.", [["LLM Universe","https://ravishukla1112.github.io/llm-universe/"],["Open Colab","https://colab.research.google.com/"]], "You have written the question, what each answer would look like, and the closest paper you found.", "Pick one and write a single sentence.", "If you can't imagine the final plot, the question is still too big."],
+  ["w12d2", "Get the smallest version running", 60, "Use the smallest model and the least data that could show anything.", [["Open Colab","https://colab.research.google.com/"]], "You have a rough plot, even if it is ugly.", "Reuse old code and get it to run.", "Copy from your own earlier weeks. That is allowed."],
+  ["w12d3", "Run it three times", 60, "Use three random seeds and keep the settings the same.", [["Kaggle notebooks","https://www.kaggle.com/code"]], "You know whether the effect is bigger than the noise.", "Run one more seed.", "Write the results to a file, so a crash doesn't lose them."],
+  ["w12d4", "Make one clear plot", 45, "Make one figure that answers the question, with error bars and labelled axes.", [["Open Colab","https://colab.research.google.com/"]], "Someone can understand it without your help.", "Label the axes of the rough plot.", "Put the answer in the title of the figure."],
+  ["w12d5", "Write one page and share it", 60, "Write the question, what you did, the plot and what you are unsure about. Put it on GitHub.", [["GitHub","https://github.com/new"]], "The link works in a private window.", "Write the first paragraph.", "No effect is still a result. Say so plainly."]]}
+];
+const P=[[2,"Adam","1412.6980","Algorithm 1 and section 2."],
+  [3,"ResNet","1512.03385","Sections 1 and 3, and Figure 1."],
+  [5,"VAE","1312.6114","Section 2."],
+  [6,"GAN","1406.2661","Section 3."],
+  [6,"Diffusion (DDPM)","2006.11239","Section 2, and Algorithms 1 and 2."],
+  [7,"The first attention paper","1409.0473","Section 3."],
+  [8,"Attention Is All You Need","1706.03762","Section 3. Skip the translation results.","https://papermap.vercel.app/paper/Attention_Is_All_You_Need.html"],
+  [9,"GQA","2305.13245","Section 2 and Figure 2.","https://papermap.vercel.app/paper/GQA_Training_Generalized_Multi_Query_Transformer_Models_from_Multi_Head_Checkpoints.html"],
+  [10,"Switch Transformer","2101.03961","Section 2. Skip the scaling sections.","https://papermap.vercel.app/paper/Switch_Transformers_Scaling_to_Trillion_Parameter_Models.html"],
+  [11,"DQN","1312.5602","Section 4."],
+  [12,"PPO","1707.06347","Section 3.","https://papermap.vercel.app/paper/PPO_Proximal_Policy_Optimization_Algorithms.html"],
+  [13,"LoRA","2106.09685","Section 4.","https://papermap.vercel.app/paper/LoRA_Low_Rank_Adaptation.html"],
+  [13,"InstructGPT","2203.02155","Figure 2, then section 3.","https://papermap.vercel.app/paper/Training_Language_Models_to_Follow_Instructions_with_Human_Feedback.html"],
+  [13,"DPO","2305.18290","Sections 3 and 4.","https://papermap.vercel.app/paper/DPO.html"],
+  [13,"DeepSeekMath","2402.03300","Only the part on GRPO.","https://papermap.vercel.app/paper/DeepSeekMath_Pushing_the_Limits_of_Mathematical_Reasoning.html"],
+  [14,"Toy Models of Superposition","https://transformer-circuits.pub/2022/toy_model/index.html","The introduction and the first demonstration."]];
+const G=[["Convolution","A small filter that slides over an image and looks for the same pattern everywhere."],
+  ["Residual connection","A shortcut that adds a layer's input to its output. It lets very deep networks train."],
+  ["Batch norm and layer norm","Both rescale the numbers inside a network. Batch norm does it across examples, and layer norm within one example."],
+  ["RNN","A network that reads one step at a time and carries a memory along."],
+  ["LSTM and GRU","RNNs with gates that decide what to keep and what to forget. The GRU is the simpler one."],
+  ["Autoencoder","A network that squeezes data into a few numbers and rebuilds it."],
+  ["VAE","An autoencoder whose hidden space is a probability distribution, so you can sample from it."],
+  ["GAN","Two networks in a contest: one makes fakes, and the other tries to spot them."],
+  ["Diffusion","Learn to remove a little noise. Then start from pure noise and do that many times."],
+  ["Token","A piece of text turned into a number. It can be a word, part of a word or a single character."],
+  ["Embedding","A learned vector for each token. Similar tokens end up close together."],
+  ["Attention","A weighted average over other tokens, where the weights are learned."],
+  ["Transformer","Attention, then a small MLP, repeated many times with shortcuts around each part."],
+  ["Mixture of experts (MoE)","A mixture model whose weights depend on the input. Only the top few components run, which saves compute."],
+  ["Router or gate","The small layer in an MoE that picks which experts handle each token."],
+  ["RoPE","Marks position by rotating vectors, so attention sees how far apart two tokens are."],
+  ["KV cache","Saved keys and values from earlier tokens, so that writing the next word is fast."],
+  ["Ablation","Remove one part and see what gets worse."],
+  ["Pretraining","Learning to predict the next token on a huge amount of text."],
+  ["SFT","Supervised fine-tuning: more training, on examples of good answers."],
+  ["LoRA","Fine-tuning that only learns a small low-rank change to each weight matrix."],
+  ["RLHF","Training with rewards learned from human preferences."],
+  ["DPO","A simpler route to the same goal: logistic regression on pairs of better and worse answers."],
+  ["Induction head","An attention head that spots a repeated pattern and copies what came next."],
+  ["Superposition","Storing more ideas than there are dimensions, using nearly perpendicular directions."],
+  ["Q-value","How good an action is, counting everything that comes after it."],
+  ["Policy gradient","Make actions that led to good results more likely."],
+  ["PPO","A policy gradient method that stops any single update from changing too much."],
+  ["GRPO","Policy gradients where each answer is scored against other answers to the same question."]];
+const U=[[9,"kv cache",233,"PyramidKV","https://doi.org/10.52202/087201-0181"],
+  [10,"mixture-of-experts",236,"DeepSeekMoE","https://doi.org/10.18653/v1/2024.acl-long.70"],
+  [13,"preference optimization",242,"SimPO","https://doi.org/10.52202/079017-3946"],
+  [13,"reinforcement learning",1589,"DeepSeek-R1","https://doi.org/10.1038/s41586-025-09422-z"],
+  [14,"induction head",10,"In-context Learning and Induction Heads","https://arxiv.org/abs/2209.11895"],
+  [14,"sparse autoencoder",117,"Are Sparse Autoencoders Useful?","https://arxiv.org/abs/2502.16681"]];
+const T=[["Backprop","w2d1"],["Adam","w2d4"],["CNN","cnn2"],["Batch norm","cnn4"],["ResNet","cnn5"],["RNN","rnn2"],["LSTM","rnn4"],["GRU","rnn3"],["Autoencoder","ae1"],["VAE","ae5"],["GAN","gan2"],["DCGAN","gan3"],["Diffusion","gan5"],["Attention","w5d5"],["Transformer","w6d4"],["GPT","w6d1"],["RoPE","w7d2"],["KV cache","w7d4"],["GQA","w7d5"],["MoE","w8d2"],["Q-learning","rl3"],["DQN","rl4"],["REINFORCE","w9d3"],["PPO","w9d5"],["LoRA","w10d1"],["DPO","w10d3"],["GRPO and RLHF","grpo"],["Induction heads","w11d2"],["Superposition","w11d4"]];
+const S=W.flatMap((w,i)=>w.d.map((d,j)=>({id:d[0],i,j,t:d[1],m:d[2],do:d[3],l:d[4],when:d[5],tiny:d[6],hint:d[7],code:d[8]})));
+const day=(i,k)=>new Date(2027,0,4+7*i+k).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const A=' target="_blank" rel="noopener"', HI="Do this one thing. Then you're done for today.";
+
+// saved ticks: a copy in this browser, plus the page's own database when it is available
+const KD='mlplan-done',KP='mlplan-pending';
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}};
+let done=load(KD),pend=load(KP),col=null,busy={};
+const keep=()=>{try{localStorage.setItem(KD,JSON.stringify(done));localStorage.setItem(KP,JSON.stringify(pend))}catch{}};
+const firstOpen=()=>{const k=S.findIndex(s=>!done[s.id]);return k<0?S.length-1:k};
+let cur=firstOpen(),fin=-1;
+async function push(id){
+  if(!col||busy[id])return; busy[id]=1;
+  try{while(id in pend){const v=pend[id];v?await col.doc(id).set({at:v}):await col.doc(id).delete();if(pend[id]===v){delete pend[id];keep()}}}
+  catch{$('sync').textContent='Could not sync just now. Your ticks are kept in this browser.'}
+  busy[id]=0;
+}
+function setDone(id,on){if(on)done[id]=Date.now();else delete done[id];pend[id]=on?done[id]:0;keep();push(id)}
+
+// fixed lists
+$('list').innerHTML=W.map((w,i)=>`<details class="fold" data-w="${i}"><summary>${i+1}. ${esc(w.n)}<small data-c="${i}"></small></summary><div class="in"><ul>${w.d.map((d,j)=>`<li class="s"><button class="tick" data-t="${i*5+j}"></button><button class="open" data-k="${i*5+j}">${esc(d[1])}</button><small>${d[2]} min</small></li>`).join('')}</ul></div></details>`).join('');
+$('chips').innerHTML=T.map(t=>`<button data-k="${S.findIndex(s=>s.id===t[1])}">${esc(t[0])}</button>`).join('');
+$('plist').innerHTML=P.map(p=>`<li><a href="${/^http/.test(p[2])?p[2]:AX+p[2]}"${A}>${esc(p[1])}</a> <small>Week ${p[0]}</small><br>${esc(p[3])}${p[4]?` <a href="${p[4]}"${A}>See it visually</a>`:''}</li>`).join('');
+$('dlist').innerHTML=S.flatMap(s=>s.l.filter(l=>/deep-ml/.test(l[1])).map(l=>`<li><a href="${esc(l[1])}"${A}>${esc(l[0].replace(/^Deep-ML /,'').replace(/ \((if|bonus).*/,''))}</a> <small>Week ${s.i+1}</small></li>`)).join('');
+$('glist').innerHTML=G.map(g=>`<li><b>${esc(g[0])}</b><br>${esc(g[1])}</li>`).join('');
+$('ulist').innerHTML=U.map(u=>`<li><b>${esc(u[1])}</b> <small>Week ${u[0]}</small><br>Start with <a href="${u[4]}"${A}>${esc(u[3])}</a></li>`).join('');
+
+function marks(){
+  const n=S.filter(s=>done[s.id]).length;
+  $('count').textContent=n===S.length?`All ${n} sessions done`:`${n} of ${S.length} sessions done`;
+  $('fill').style.width=100*n/S.length+'%';
+  W.forEach((w,i)=>{const c=w.d.filter(d=>done[d[0]]).length;document.querySelector(`[data-c="${i}"]`).textContent=`${day(i,0)} to ${day(i,6)}${c===5?', done':c?`, ${c} of 5 done`:''}`});
+  document.querySelectorAll('.tick').forEach(b=>{const s=S[b.dataset.t],d=!!done[s.id];b.className='tick'+(d?' did':'');b.textContent=d?'✓':'';b.setAttribute('aria-pressed',d);b.setAttribute('aria-label','Done: '+s.t)});
+  document.querySelectorAll('#chips button').forEach(b=>{b.className=done[S[b.dataset.k].id]?'did':''});
+  $('mark').textContent=done[S[cur].id]?'Done. Tap to undo.':"I've done it";
+}
+function show(k){
+  cur=k;fin=-1;const s=S[k],f=firstOpen();
+  $('card').hidden=false;$('fin').hidden=true;
+  if(k===f)$('say').textContent=HI;else $('say').innerHTML='<a href="#today" id="back">Back to today\'s session</a>';
+  $('where').textContent=`Week ${s.i+1}: ${W[s.i].n}`;$('name').textContent=s.t;$('time').textContent=`About ${s.m} minutes`;
+  $('todo').textContent=s.do;$('when').textContent=s.when;$('tiny').textContent=s.tiny;$('hint').textContent=s.hint;
+  const [a,...r]=s.l;
+  $('links').innerHTML=`<a class="btn" href="${esc(a[1])}"${A}>${esc(a[0])}</a>`+(r.length?`<div class="more">${r.map(l=>`<a href="${esc(l[1])}"${A}>${esc(l[0])}</a>`).join('')}</div>`:'');
+  $('codebox').hidden=!s.code;$('code').textContent=s.code||'';$('copied').textContent='';
+  document.querySelectorAll('.help details').forEach(d=>d.open=false);marks();
+}
+function finish(k){
+  fin=k;const all=S.every(s=>done[s.id]),x=S[firstOpen()];
+  $('card').hidden=true;$('fin').hidden=false;$('say').textContent='';
+  $('finh').textContent=all?'You finished the plan':'Done for today';
+  $('finp').textContent=all?'All 75 sessions are done. That is a lot of code you wrote yourself.':`You finished "${S[k].t}". Next time: "${x.t}". You can close this page now.`;
+  $('again').hidden=all;marks();$('finh').focus();
+}
+const top0=()=>scrollTo(0,0);
+function route(){
+  const v=['weeks','library'].includes(location.hash.slice(1))?location.hash.slice(1):'today';
+  for(const x of['today','weeks','library'])$('v-'+x).hidden=x!==v;
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(v==='weeks')document.querySelectorAll('[data-w]').forEach(d=>d.open=+d.dataset.w===S[firstOpen()].i);
+  top0();
+}
+addEventListener('hashchange',route);
+function go(k){show(k);if(location.hash==='#weeks'||location.hash==='#library'){location.hash='today';route()}else top0();$('name').focus({preventScroll:true})}
+
+$('mark').onclick=()=>{const s=S[cur],was=!!done[s.id];setDone(s.id,!was);if(was)show(cur);else{finish(cur);top0()}};
+$('again').onclick=()=>go(firstOpen());
+$('undo').onclick=()=>{const k=fin;setDone(S[k].id,false);go(k)};
+document.querySelector('nav a').addEventListener('click',()=>{if(fin<0)show(firstOpen())});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-t]'),o=e.target.closest('[data-k]');
+  if(t){const s=S[t.dataset.t];setDone(s.id,!done[s.id]);if(fin>=0||done[S[cur].id])show(firstOpen());marks()}
+  else if(o)go(+o.dataset.k);
+  else if(e.target.id==='back'){e.preventDefault();go(firstOpen())}
+});
+$('copy').onclick=async()=>{
+  const s=S[cur],q=`I'm working on "${s.t}" (week ${s.i+1}, ${W[s.i].n}). The task: ${s.do} It's done when: ${s.when} I've tried for 30 minutes. Please give me one hint and ask me a question. Don't write the code for me. Here is what I have and the error I get: `;
+  try{await navigator.clipboard.writeText(q);$('copied').textContent='Copied. Paste it into Claude and add your code and error.'}catch{$('copied').textContent=q}
+};
+show(cur);route();
+
+{let ok=1;try{localStorage.setItem('mlplan-try','1')}catch{ok=0}$('sync').textContent=ok?'Saved in this browser.':'Your browser is blocking saving, so ticks will reset.'}
+}
+</script>
+</body>
+</html>
